@@ -204,8 +204,7 @@
 }
 
 /* Rows of a title and a muted detail, on the home page and under a post. */
-.index-list a,
-.index-secondary {
+.index-list a {
   transition: color 150ms ease-out;
 }
 
@@ -228,28 +227,12 @@
   border-radius: calc(var(--radius) - 4px);
 }
 
-/* The row in use stays and its neighbours step back: the same rule for keyboard and pointer. */
-.index-row:has(a:focus-visible) .index-secondary {
-  color: var(--color-foreground);
-}
-
-.index-list:has(a:focus-visible) .index-row:not(:has(a:focus-visible)) a {
-  color: var(--color-muted-foreground);
-}
-
-/* Keyboard moves through the list faster than a fade can finish. */
-.index-list:has(a:focus-visible) a,
-.index-list:has(a:focus-visible) .index-secondary {
-  transition: none;
-}
-
+/* The whole row is the target, so pointing anywhere in it underlines the link. */
 @media (hover: hover) and (pointer: fine) {
-  .index-row:hover .index-secondary {
-    color: var(--color-foreground);
-  }
-
-  .index-list:hover .index-row:not(:hover) a {
-    color: var(--color-muted-foreground);
+  .index-row:hover a {
+    text-decoration-line: underline;
+    text-decoration-thickness: var(--underline-thickness);
+    text-underline-offset: var(--underline-offset);
   }
 }
 

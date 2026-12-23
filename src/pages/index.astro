@@ -47,24 +47,23 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
           class="home-link home-link-strong home-inline"
           href="https://planlab.ai"
           {...external}>Planlab</a
-        >.{" "}
-        <span class="text-muted-foreground">
-          I write about web development, data tooling and programming languages.
-          <span class="block">
-            Find me on <a
-              class="home-link home-inline"
-              href={siteConfig.links.github}
-              {...external}>GitHub</a
-            >, <a
-              class="home-link home-inline home-inline-short"
-              href={siteConfig.links.x}
-              {...external}>X</a
-            > and <a
-              class="home-link home-inline"
-              href={siteConfig.links.linkedin}
-              {...external}>LinkedIn</a
-            >.
-          </span>
+        >. Lately I’ve been writing about AI agents: how to give them better
+        tools, and how to learn from them. I also write about web development,
+        data tooling and programming languages.
+        <span class="block">
+          Find me on <a
+            class="home-link home-link-strong home-inline"
+            href={siteConfig.links.github}
+            {...external}>GitHub</a
+          >, <a
+            class="home-link home-link-strong home-inline home-inline-short"
+            href={siteConfig.links.x}
+            {...external}>X</a
+          > and <a
+            class="home-link home-link-strong home-inline"
+            href={siteConfig.links.linkedin}
+            {...external}>LinkedIn</a
+          >.
         </span>
       </p>
     </header>
@@ -136,25 +135,12 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
 </BaseLayout>
 
 <style>
-  /* The year above already covers this row; it returns when the row is in use. */
-  .index-list .home-repeat {
+  /* The year above already covers this row; screen readers still get it. */
+  .home-repeat {
     opacity: 0;
-    transition:
-      opacity 150ms ease-out,
-      color 150ms ease-out;
   }
 
-  .index-row:has(a:focus-visible) .home-repeat {
-    opacity: 1;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .index-row:hover .home-repeat {
-      opacity: 1;
-    }
-  }
-
-  /* The underline is the only thing marking these inside a muted sentence, so it keeps the text's full contrast. */
+  /* The underline is the only thing marking these inside a sentence, so it keeps the text's full contrast. */
   .home-link {
     color: var(--color-muted-foreground);
     text-decoration-line: underline;
