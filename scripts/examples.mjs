@@ -31,7 +31,10 @@ const runPost = async (post) => {
   const sources = (await readdir(code).catch(() => [])).filter(
     (file) => path.extname(file) in commands,
   );
-  if (results.size === 0 && sources.length === 0) return !name;
+  if (results.size === 0 && sources.length === 0) {
+    if (name) console.log(`${post} has no code examples to run`);
+    return !name;
+  }
 
   console.log(post);
   let ok = results.size > 0;

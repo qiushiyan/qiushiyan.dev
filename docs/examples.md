@@ -49,7 +49,7 @@ Going from one slot to two saves {bySize[1] - bySize[2]} reads.
 2. `pnpm examples <dir> --write` runs each example and records what it prints.
 3. Read the results. Do they say what the prose says?
 4. `pnpm examples <dir>` runs them again and fails if anything differs. Do this before
-   every commit that touches the post, and commit the results with it.
+   every commit that changes the code, and commit the results with it.
 
 - **Print the same thing every time.** Fix the seed, sort the rows, leave out times and
   paths. Save the response of a live API as a file, and say when it was fetched.

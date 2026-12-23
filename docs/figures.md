@@ -32,7 +32,7 @@ scanned closely, stays in the site's own type. A post can use both.
 
 ## Write one
 
-The post is `content/posts/<slug>/index.mdx`, with its figures in `figures.tsx`
+The post is `content/posts/<dir>/index.mdx`, with its figures in `figures.tsx`
 beside it:
 
 ```mdx
