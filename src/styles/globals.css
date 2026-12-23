@@ -203,33 +203,44 @@
   }
 }
 
-/* Rows of a title and a muted detail, on the home page and under a post. */
-.index-list a {
-  transition: color 150ms ease-out;
+/*
+  Rows of a title and a muted detail, on the home page and under a post. A
+  finger can tap anywhere in a row. A mouse gets the title alone, at the row's
+  full height, so the underline always appears under the pointer and moves
+  from title to title without a gap.
+*/
+.index-row {
+  position: relative;
+}
+
+.index-row a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.index-row a:active {
+  color: var(--color-muted-foreground);
 }
 
 .index-secondary {
   color: var(--color-muted-foreground);
 }
 
-.index-list a:active {
-  color: var(--color-muted-foreground);
-}
-
-/* The whole row is the link, so the ring goes around the row. */
-.index-list a:focus-visible {
-  outline: 2px solid transparent;
-}
-
-.index-list a:focus-visible::after {
-  outline: 2px solid var(--color-ring);
-  outline-offset: 4px;
-  border-radius: calc(var(--radius) - 4px);
-}
-
-/* The whole row is the target, so pointing anywhere in it underlines the link. */
 @media (hover: hover) and (pointer: fine) {
-  .index-row:hover a {
+  .index-row a {
+    /* Not inline-block, whose baseline is its last line: the detail lines up with the first. */
+    display: inline-grid;
+    position: relative;
+    justify-self: start;
+  }
+
+  .index-row a::after {
+    /* The row's own block padding. */
+    inset-block: -0.625rem;
+  }
+
+  .index-row a:hover {
     text-decoration-line: underline;
     text-decoration-thickness: var(--underline-thickness);
     text-underline-offset: var(--underline-offset);

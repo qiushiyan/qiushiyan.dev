@@ -4,14 +4,8 @@ import { getPosts } from "@/lib/content/posts";
 import { formatYear } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 import { MAIN_CONTENT_ID, siteConfig } from "@/lib/site";
-import type { Post } from "@/lib/content/posts";
 
 const posts = (await getPosts()).slice(0, 5);
-const postYear = (post: Post) => formatYear(post.data.date.toISOString());
-const rows = posts.map((post, index) => ({
-  post,
-  repeatsYear: index > 0 && postYear(posts[index - 1]!) === postYear(post),
-}));
 
 const projects = [
   {
@@ -44,7 +38,7 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
       <h1 class="text-base/6 font-medium">{siteConfig.name}</h1>
       <p class="mt-1 text-base/relaxed">
         I’m a platform engineer at <a
-          class="home-link home-link-strong home-inline"
+          class="home-link home-inline"
           href="https://planlab.ai"
           {...external}>Planlab</a
         >. Lately I’ve been writing about AI agents: how to give them better
@@ -52,15 +46,15 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
         data tooling and programming languages.
         <span class="block">
           Find me on <a
-            class="home-link home-link-strong home-inline"
+            class="home-link home-inline"
             href={siteConfig.links.github}
             {...external}>GitHub</a
           >, <a
-            class="home-link home-link-strong home-inline home-inline-short"
+            class="home-link home-inline home-inline-short"
             href={siteConfig.links.x}
             {...external}>X</a
           > and <a
-            class="home-link home-link-strong home-inline"
+            class="home-link home-inline"
             href={siteConfig.links.linkedin}
             {...external}>LinkedIn</a
           >.
@@ -80,14 +74,14 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
           All posts
         </a>
       </div>
-      <ol class="index-list mt-2">
-        {rows.map(({ post, repeatsYear }) => (
-          <li class="index-row relative flex items-baseline justify-between gap-6 py-2.5">
+      <ol class="mt-2">
+        {posts.map((post) => (
+          <li class="index-row flex items-baseline justify-between gap-6 py-2.5">
             <h3
               class="min-w-0 text-base/6"
               style={{ viewTransitionName: `post-${post.id}` }}
             >
-              <a href={routes.post(post.id)} class="after:absolute after:inset-0">
+              <a href={routes.post(post.id)}>
                 {post.data.title}
               </a>
               {post.data.draft && (
@@ -96,12 +90,9 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
             </h3>
             <time
               datetime={post.data.date.toISOString()}
-              class:list={[
-                "index-secondary shrink-0 text-base/6 tabular-nums",
-                repeatsYear && "home-repeat",
-              ]}
+              class="index-secondary shrink-0 text-base/6 tabular-nums"
             >
-              {postYear(post)}
+              {formatYear(post.data.date.toISOString())}
             </time>
           </li>
         ))}
@@ -112,17 +103,11 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
       <h2 id="home-projects" class="text-base/6 text-muted-foreground">
         Projects
       </h2>
-      <ul class="index-list mt-2">
+      <ul class="mt-2">
         {projects.map((project) => (
-          <li class="index-row relative flex flex-wrap items-baseline justify-between gap-x-6 py-2.5">
+          <li class="index-row flex flex-wrap items-baseline justify-between gap-x-6 py-2.5">
             <h3 class="min-w-0 text-base/6">
-              <a
-                href={project.href}
-                {...external}
-                class="after:absolute after:inset-0"
-              >
-                {project.name}
-              </a>
+              <a href={project.href} {...external}>{project.name}</a>
             </h3>
             <p class="index-secondary min-w-0 text-base/6 max-sm:basis-full">
               {project.description}
@@ -135,43 +120,26 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
 </BaseLayout>
 
 <style>
-  /* The year above already covers this row; screen readers still get it. */
-  .home-repeat {
-    opacity: 0;
-  }
-
-  /* The underline is the only thing marking these inside a sentence, so it keeps the text's full contrast. */
+  /*
+    The underline is what marks these, so at rest it keeps 3:1 against the
+    page. In use it comes up to the text's own colour, as in a post.
+  */
   .home-link {
-    color: var(--color-muted-foreground);
     text-decoration-line: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 65%, transparent);
     text-decoration-thickness: var(--underline-thickness);
     text-underline-offset: var(--underline-offset);
     border-radius: calc(var(--radius) - 4px);
-    transition: color 150ms ease-out;
+    transition: text-decoration-color 150ms ease-out;
   }
 
   .home-link:active {
-    color: var(--color-foreground);
+    text-decoration-color: currentColor;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .home-link:hover {
-      color: var(--color-foreground);
-    }
-  }
-
-  /* Inside the foreground sentence, so it starts at that colour and dims in use. */
-  .home-link-strong {
-    color: var(--color-foreground);
-  }
-
-  .home-link-strong:active {
-    color: var(--color-muted-foreground);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .home-link-strong:hover {
-      color: var(--color-muted-foreground);
+      text-decoration-color: currentColor;
     }
   }
 

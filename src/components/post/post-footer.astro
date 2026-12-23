@@ -17,14 +17,14 @@ const rows = [
 <footer class="article-column not-prose mt-16 grid gap-12 border-t pt-10">
   {rows.length > 0 && (
     <nav aria-label="More posts">
-      <ul class="index-list text-base/6">
+      <ul class="text-base/6">
         {rows.map(({ kind, post }) => (
-          <li class="index-row relative grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 py-2.5 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:gap-x-2">
+          <li class="index-row grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 py-2.5 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:gap-x-2">
             <span class="index-secondary max-sm:col-span-full">{kind}</span>
             <a
               href={routes.post(post.id)}
               aria-label={`${kind}: ${post.data.title}`}
-              class="min-w-0 after:absolute after:inset-0"
+              class="min-w-0"
             >
               {post.data.title}
             </a>
