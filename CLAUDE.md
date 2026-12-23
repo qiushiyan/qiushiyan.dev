@@ -25,13 +25,15 @@ Every page is a static file. Astro builds with no adapter, so a route with `prer
 
 ```
 quarto-contents/**/index.qmd  --pnpm quarto-->  content/**/index.md
+content/posts/<slug>/index.mdx + figures.tsx    (a post that draws its own figures; no .qmd)
 content/  --collections (src/content.config.ts)-->  Markdown pipeline (src/lib/markdown/)  -->  HTML in Astro's content store
 page  --render(entry)-->  <Content />
 ```
 
-- **Posts and notes are Quarto output.** The `.qmd` is the source; the generated `.md` also carries rendered code output and a `headings` frontmatter list produced by Quarto filters. Quarto and R are usually not installed, so a prose fix goes into both files, identically. In knitr chunks, `class-output` assigns a language to text output.
+- **A post with figures is `.mdx`, and that file is the source.** Its pictures are components in `figures.tsx` beside it, rendered to static HTML. Read `docs/figures.md` before drawing or changing one.
+- **Other posts and notes are Quarto output.** The `.qmd` is the source; the generated `.md` also carries rendered code output and a `headings` frontmatter list produced by Quarto filters. Quarto and R are usually not installed, so a prose fix goes into both files, identically. In knitr chunks, `class-output` assigns a language to text output.
 - **Read content through `src/lib/content/*`** (`getPosts`, `getNotes`, `getRecipes`, …): it hides drafts in production. Collections are `posts` and `notes` (Markdown) and `recipes` (`content/recipes/index.yaml` plus the source files).
-- **The Markdown pipeline is remark/rehype under `unified()`** from `@astrojs/markdown-remark`; Astro 7's default processor (Sätteri) doesn't run remark or rehype plugins. The plugin order is in `src/lib/markdown/index.ts`, and `rehype-raw` runs first because Quarto's custom elements are raw HTML. It runs in Node during content sync and adds `readingTime`, `lastModified` and `elements` to each entry's frontmatter (`src/lib/markdown/types.ts`).
+- **The Markdown pipeline is remark/rehype under `unified()`** from `@astrojs/markdown-remark`; Astro 7's default processor (Sätteri) doesn't run remark or rehype plugins. The plugin order is in `src/lib/markdown/index.ts`, and `rehype-raw` runs first because Quarto's custom elements are raw HTML. `.mdx` goes through the same plugins, with its lowercase tags turned into ordinary elements first (`mdx-elements.ts`). It runs in Node during content sync and adds `readingTime`, `lastModified` and `elements` to each entry's frontmatter (`src/lib/markdown/types.ts`).
 - **Code blocks render with Expressive Code** (`src/lib/markdown/expressive-code.ts`), using the site's light and dark code themes. Authoring syntax:
   - Leading `#| filename:` / `#| caption:` lines become the frame title and a caption. Other `#|` lines, such as Quarto chunk options, stay visible as code.
   - Code Hike's comment annotations `!mark(a:b)`, `!collapse(a:b)` (optionally `collapsed`) and `!callout[/regex/] text` (optionally `:right`). `src/lib/markdown/code-annotations.ts` translates them, using Expressive Code internals: after upgrading Expressive Code, check posts that use each annotation.
@@ -43,7 +45,8 @@ page  --render(entry)-->  <Content />
   - The `components:` frontmatter in some posts is a leftover nothing reads.
 - **Images** in Markdown, including Quarto's raw `<img>` tags, are resized and fingerprinted by `astro:assets` at build.
 - **`lastModified` is the file's last git commit,** so any commit touching a post bumps its "Updated" date.
-- **After changing Expressive Code options, delete `.astro/` and `node_modules/.astro/`.** Astro's content cache doesn't notice the change, and cached pages keep linking an `ec.*.css` that dev answers with a 404.
+- **After changing Expressive Code options or a Markdown plugin, delete `.astro/` and `node_modules/.astro/`.** Astro caches rendered `.md` by the post's text and doesn't notice the change; after an Expressive Code change, cached pages also keep linking an `ec.*.css` that dev answers with a 404.
+- **An error while rendering a `.md` post is only logged, and its page ships empty.** `src/lib/article-check.ts` fails the build when a published post or note has no page or an empty article.
 
 ## Where things live
 
@@ -51,10 +54,10 @@ page  --render(entry)-->  <Content />
   - `src/layouts/base-layout.astro`: the HTML shell, metadata and nav.
   - `page-layout.astro`: index pages.
   - `article-layout.astro`: posts and notes. It renders the entry, its details and table of contents and the content-element scripts, and marks the body for search. The details and contents are one block, a line under the title that becomes the rail at 80rem, so `<view-count>` renders once.
-- **Components by area:** `site/` (nav, theme, search, analytics), `article/`, `lists/`, `post/`, `recipe/`, `content-elements/`.
+- **Components by area:** `site/` (nav, theme, search, analytics), `article/`, `figures/` (the frame and the sketch pen for figures in posts), `lists/`, `post/`, `recipe/`, `content-elements/`.
 - **Interactivity:**
   - Pages are static HTML with small inline scripts, usually a custom element.
-  - The recipe editor (CodeMirror plus react-py, `client:only`) is the only React island.
+  - The recipe editor (CodeMirror plus react-py, `client:only`) is the only React island. Figures in posts are React too, but render at build and ship no script.
   - Prefer a custom element for new interactive pieces.
 - **Search:**
   - Pagefind indexes elements marked `data-pagefind-body` (the article bodies) at build.
