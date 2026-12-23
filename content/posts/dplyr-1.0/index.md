@@ -1,5 +1,6 @@
 ---
 title: A Taste of dplyr 1.0.0
+slug: a-taste-of-dplyr-100
 date: '2020-06-02'
 description: |
   A quick summary of new features coming in dplyr 1.0, e.g. `across()`, row-wise operations and context-dependent expressions

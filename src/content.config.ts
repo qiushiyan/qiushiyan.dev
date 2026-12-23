@@ -18,7 +18,8 @@ import { htmlToPlainText, renderInlineMarkdown } from "@/lib/markdown/inline";
 const article = {
   title: z.string(),
   date: z.coerce.date(),
-  slug: z.string().optional(),
+  /** The public URL, so it stays when the title changes. */
+  slug: z.string(),
   /** Drafts show in development only. */
   draft: z.boolean().default(false),
 };
