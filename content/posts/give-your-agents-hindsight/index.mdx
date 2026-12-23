@@ -8,7 +8,7 @@ tags:
   - LLM
 ---
 
-import { CheckRuns, ModelAndContext, TestTimeline } from "./figures";
+import { CheckRuns, ContextSources, ModelAndContext, TestTimeline } from "./figures";
 
 I have a CLI called [Envoy](https://github.com/qiushiyan/envoy) that lets one agent ask another for a code review. I had a feeling that agents were relearning it every time, so I asked one to go through two weeks of my sessions and check.
 
@@ -30,15 +30,75 @@ envoy collect review-r1
 
 This is what worries me about agents working around problems. They're so good at it that you don't notice. The work gets done, just with more tokens and less attention left for the thing you asked for. And the next session starts from zero and does it all again.
 
-## Looking back
+## What counts as context
 
 Most of us don't need to care about things like speculative decoding, and a language model can stay a black box. What we can work on is what goes in with it:
 
 <ModelAndContext />
 
-Context can mean many things: the CLIs an agent runs, the skills and instructions it reads, what a tool prints when it fails, and the way you ask for help. That's what I mean by preparing agents for success.
+Context can mean many things. The prompt, `CLAUDE.md` and your code are the obvious ones, but an agent reads a lot more than that while it works:
 
-The problem is that we write all of this by guessing what an agent will need, and then rarely check. Our past sessions have the commands that failed, the detours, and every time you had to repeat yourself.
+<ContextSources />
+
+Getting all of this right is what I mean by preparing agents for success.
+
+### Why a tool is context too
+
+A document is there to be read, so of course it's context. A CLI is a program, and the agent only runs it. Why would that count?
+
+One reason is that the model never sees the program. It sees the description, the help page, and whatever gets printed. For the model, that text is the tool.
+
+The other reason is that a tool changes how an agent thinks about a problem, because it plans around what the tool can do. Take the 81 of 108 at the top of this post. That number came from [Obelisk](https://github.com/tommy0103/obelisk), which puts all my sessions in a database and lets an agent query them with a script. No search command has an option for "did it read the instructions between my request and the first review?", so the agent wrote a script that checked.
+
+If all it had was a search box, I think it would have searched for errors, found none, and told me everything was fine.
+
+### What makes a tool easy for an agent
+
+I often ask agents to make a tool more ergonomic. I mean two things by that.
+
+The first is that it works the way an agent expects. I have a small CLI for git worktrees called [gwt](https://github.com/qiushiyan/gwt), and I first wrote it for myself. Sometimes it stopped to ask for confirmation, and then it moved my shell into the new folder. That was fine for me, but an agent just needs to know where the folder is. So now there's a version that asks nothing and prints the path:
+
+```bash
+gwt create -n my-branch
+```
+
+The second is that agents can combine it in ways I didn't plan for. When I see agents do something often, it's tempting to add a command for exactly that. Then the next session needs something slightly different, and the command is in the way.
+
+That's why I like tools that let an agent write code, which people call code mode. Obelisk works this way: it gives the agent a few functions, and the agent writes the rest. Cloudflare [makes the case](https://blog.cloudflare.com/code-mode/) that models are better at this because they have seen a lot of real code and not many tool calls.
+
+It matches what I see. Obelisk has ready-made functions for common searches, but in about 1,500 scripts on my laptop, nine out of ten wrote their own SQL.
+
+Not everything should work like this. I only do two things with Envoy, so one command is enough. With Obelisk, I don't know what I'll ask next.
+
+### What agents expect
+
+"The way an agent expects" is a vague thing to design for, since nobody can look inside the model. But you can see what it types first.
+
+So I ask agents to dogfood the tools I give them, usually with a subagent or a blank session that has never seen the tool. For this post I tried it with Obelisk. I gave three blank agents the same question about my sessions and told them to start from the help page. The next thing all three typed was this:
+
+```bash
+obelisk --query --help
+```
+
+It crashed, because Obelisk took `--help` for the name of a file. There is a help function, but you call it from inside a script, and the help page doesn't mention it. All three asked for that to be fixed.
+
+That took two minutes, and it's about as close to an agent's intuition as I can get. If one agent makes a wrong guess, it may be chance. If three make the same one, the tool should probably do what they guessed.
+
+This is what I asked them, more or less:
+
+```md
+Use <tool> to <do a real task>. Start with its help page, and don't read the source.
+
+Each time you have to guess, write down what you typed first, what happened, and what turned out to be right. Don't tidy the list up afterwards.
+
+When you're done, show me the list and tell me what you wished the tool could do.
+```
+
+A blank session only shows the first few minutes with a tool. For the rest I go to past sessions, where I can count how often agents open the help page, or how many steps they take before the real work starts.
+
+## Looking back
+
+Most of us write all of this by guessing what an agent will need, and then rarely check. Our past sessions have the commands that failed, the detours, and every time you had to repeat yourself.
 
 So I've made a ritual of asking agents to read them. I have a skill for it called [improve-tool](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/improve-tool/SKILL.md), and I use it on my CLIs, my code review process, my notes, and the skill itself.
 
@@ -49,7 +109,7 @@ These are the questions I come back to. The first one is the one I ask most.
 | Question | What I found out |
 | --- | --- |
 | Is this worth keeping? | A check on my personal wiki complained in 32 of 51 sessions, mostly about things I didn't care about. I cut it from ten checks to three. |
-| Where do agents get stuck? | They kept guessing field names in the tool I use to search old sessions. |
+| Where do agents get stuck? | They kept guessing field names in Obelisk. |
 | What do I keep typing? | I was asking for this kind of analysis by hand, in almost the same words every time. That became improve-tool. |
 | What do you want to teach me? | When I ask an agent to wait for more evidence, I should tell it what would be enough. |
 
@@ -77,7 +137,7 @@ The agent was right, so I changed the tool. Now it passes on the first failure.
 
 #### Will the agent see it in time?
 
-The right field names for my search tool were in a reference file, and agents rarely opened it. I moved them to the first page of the skill, and there were far fewer errors after that.
+The right field names for Obelisk were in a reference file, and agents rarely opened it. I moved them to the first page of the skill, and there were far fewer errors after that.
 
 #### Is it clear?
 
@@ -103,7 +163,7 @@ Mine isn't public, but you can start small. Save a real task that went wrong. Wr
 
 At the end of the day, session histories are plain text. Claude Code, Codex and Pi all store them as JSONL files on your machine, so any agent can read them.
 
-They are noisy, though. In 60 of my sessions, only about 2% of the text was the conversation. The rest was tool output and metadata. If you do this often, you will want to give agents a better way to search. I use [Obelisk](https://github.com/tommy0103/obelisk), which puts all my sessions in a database.
+They are noisy, though. In 60 of my sessions, only about 2% of the text was the conversation. The rest was tool output and metadata. If you do this often, you will want to give agents a better way to search, and that's what I use Obelisk for.
 
 You don't need it to begin. Pick one thing you've given your agents, and try this:
 

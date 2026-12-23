@@ -27,6 +27,46 @@ export const ModelAndContext = () => (
   </Figure>
 );
 
+export const ContextSources = () => (
+  <Figure>
+    {sketch(
+      {
+        alt: "What goes into context. The obvious ones: the system prompt, CLAUDE.md, your messages and your code. Easy to forget: tool descriptions, help pages, command output, error messages, docs it looks up and reports from other agents.",
+        height: 330,
+      },
+      ({ box, text, arrow }) => {
+        const obvious = ["system\nprompt", "CLAUDE.md", "your\nmessages", "your\ncode"];
+        const forgotten = [
+          "tool\ndescriptions",
+          "help\npages",
+          "command\noutput",
+          "error\nmessages",
+          "docs it\nlooks up",
+          "reports from\nother agents",
+        ];
+        const [top, row, height] = [32, 50, 42];
+        box("context", 134, top, 76, row * 6 - 8, "context", {
+          fill: true,
+          color: "accent",
+          size: 19,
+        });
+
+        text(3, top + row - 16, "the obvious ones", { size: 15, color: "muted", align: "start" });
+        obvious.forEach((name, i) => {
+          box(name, 3, top + row * (i + 1), 98, height, name, { size: 15, color: "muted" });
+          arrow(name, "context");
+        });
+
+        text(341, 14, "easy to forget", { size: 15, align: "end" });
+        forgotten.forEach((name, i) => {
+          box(name, 243, top + row * i, 98, height, name, { size: 15, color: "accent" });
+          arrow(name, "context");
+        });
+      },
+    )}
+  </Figure>
+);
+
 /** When the test failed, as a share of the review. Every bar and the red line follow it. */
 const FAILED_AT = 40;
 
