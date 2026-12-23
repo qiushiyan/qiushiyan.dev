@@ -110,7 +110,8 @@ Look at the figure in its post, in a browser:
   well, with labels too small for a phone; its styles also leak into other figures
   unless scoped.
 - **No chart library.** The first post with real data should try Observable Plot,
-  rendered at build.
+  rendered at build. A chart of what an example printed reads its recorded JSON:
+  see [examples.md](examples.md).
 
 After changing Rough.js, its dependencies or the font, look at every sketch again:
 the lockfile is what keeps them drawn the same.

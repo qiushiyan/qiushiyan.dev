@@ -2,7 +2,7 @@
 
 This is a personal website built with Astro 7 with Tailwind v4, built to static files and served by Cloudflare Workers Static Assets; one small Worker in front of them counts post views in D1. Content contains post, notes and code recipes
 
-There is no staging suite. A change is verified by `pnpm build` (it lists every page), `pnpm check`, `pnpm lint`, and `pnpm preview` for anything touching the Worker, headers or D1. `typescript` is a 7.1 nightly on purpose: `tsc` checks `.astro` files through `@astrojs/ts-content-mapper`, which needs 7.1, and `astro check` doesn't run on TypeScript 7.
+There is no staging suite. A change is verified by `pnpm build` (it lists every page), `pnpm check`, `pnpm lint`, `pnpm examples` for posts with code examples, and `pnpm preview` for anything touching the Worker, headers or D1. `typescript` is a 7.1 nightly on purpose: `tsc` checks `.astro` files through `@astrojs/ts-content-mapper`, which needs 7.1, and `astro check` doesn't run on TypeScript 7.
 
 `astro dev` detaches into the background when it detects a coding agent; `ASTRO_DEV_BACKGROUND=0` keeps it in the foreground, and `astro dev stop` ends a detached one.
 
@@ -30,12 +30,13 @@ page  --render(entry)-->  <Content />
 ```
 
 - **`index.md` or `index.mdx` is the source; edit it directly.** Write new ones as `.mdx`. A post's pictures are components in `figures.tsx` beside it, rendered to static HTML. Read `docs/figures.md` before drawing or changing one.
+- **A post that shows what code prints takes both from files in `code/` beside it.** `pnpm examples <dir>` runs them again and fails if a recorded result differs; the site build never runs them. Read `docs/examples.md` before writing one.
 - **The older `.md` files came out of Quarto, which is gone.** Results they show are a record of an old run. Four headings carry an explicit `{#id}` that differs from their text, because links point at it. Most don't parse as MDX, so leave them `.md`.
 - **One line per paragraph,** so a sentence can be found by searching.
 - **Read content through `src/lib/content/*`** (`getPosts`, `getNotes`, `getRecipes`, …): it hides drafts in production. Collections are `posts` and `notes` (Markdown) and `recipes` (`content/recipes/index.yaml` plus the source files).
 - **The Markdown pipeline is remark/rehype under `unified()`** from `@astrojs/markdown-remark`; Astro 7's default processor (Sätteri) doesn't run remark or rehype plugins. The plugin order is in `src/lib/markdown/index.ts`, and `rehype-raw` runs first because custom elements in `.md` are raw HTML. `.mdx` goes through the same plugins, with its lowercase tags turned into ordinary elements first (`mdx-elements.ts`). It runs in Node during content sync and adds `readingTime`, `lastModified`, `toc` and `elements` to each entry's frontmatter (`src/lib/markdown/types.ts`).
 - **Code blocks render with Expressive Code** (`src/lib/markdown/expressive-code.ts`), using the site's light and dark code themes. Authoring syntax:
-  - Leading `#| filename:` / `#| caption:` lines become the frame title and a caption. Other `#|` lines stay visible as code.
+  - Leading `#| filename:` / `#| caption:` lines become the frame title and a caption, and `#| file:` fills the block from a file beside the post. Other `#|` lines stay visible as code.
   - Code Hike's comment annotations `!mark(a:b)`, `!collapse(a:b)` (optionally `collapsed`) and `!callout[/regex/] text` (optionally `:right`). `src/lib/markdown/code-annotations.ts` translates them, using Expressive Code internals: after upgrading Expressive Code, check posts that use each annotation.
   - Highlighted inline code is written ``_py`code`_``; Shiki renders it (`src/lib/markdown/inline.ts`).
   - `<code-switcher>` around several fenced blocks becomes tabs.
