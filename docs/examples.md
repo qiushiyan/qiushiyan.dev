@@ -10,7 +10,7 @@ See it working at `/showcase` in `pnpm dev`, and copy from `docs/showcase/`.
 
 - **The post shows a result:** make it an example, as below. Never type a result in.
 - **A fragment, a config file, a command to copy:** type it into the post as an
-  ordinary code block. `pnpm examples` lists these as not run, so check that none of
+  ordinary code block. `pnpm examples <dir>` lists these as not run, so check that none of
   them shows a result.
 - **A number from private data, such as session logs:** keep the query and its output
   private, publish only totals the owner has approved, and say in the post how they
@@ -61,14 +61,14 @@ Going from one slot to two saves {bySize[1] - bySize[2]} reads.
 
 ## What gets caught
 
-| Mistake                                      | Caught by                                        |
-| -------------------------------------------- | ------------------------------------------------ |
-| the code changed and its result didn't       | `pnpm examples`                                  |
-| a result edited or invented in a `.out` file | `pnpm examples`                                  |
-| a type error                                 | `pnpm check`                                     |
-| a block naming a file that isn't there       | the build, once the post is published            |
-| a result typed into the post                 | nobody: `pnpm examples` lists the block, so look |
-| code that runs but doesn't prove the point   | nobody: that is what reading the results is for  |
+| Mistake                                      | Caught by                                       |
+| -------------------------------------------- | ----------------------------------------------- |
+| a recorded result its code no longer prints  | `pnpm examples`                                 |
+| a result edited or invented in a `.out` file | `pnpm examples`                                 |
+| a type error                                 | `pnpm check`                                    |
+| a block naming a file that isn't there       | the build, once the post is published           |
+| a result typed into the post                 | nobody: `pnpm examples <dir>` lists it, so look |
+| code that runs but doesn't prove the point   | nobody: that is what reading the results is for |
 
 The site build shows the recorded results and never runs an example. An unrelated edit
 can't change an old post or be blocked by one, and a published result is a record of

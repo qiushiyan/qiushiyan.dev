@@ -18,7 +18,7 @@ Qiushi's personal site and blog: posts, notes and code recipes. Agents do most o
 - **One line per paragraph,** so a sentence can be found by searching.
 - **`docs/showcase/` holds a working sample of the syntax posts can use,** at `/showcase` in `pnpm dev` and in no build. Copy from it, and update it in any change that adds or alters what a post can use.
 - **Pictures** are components beside the post: `docs/figures.md`. **Code shown with its result** is a file beside the post: `docs/examples.md`. Read the guide before making one.
-- **A post's "Updated" date is the last commit to its `index.mdx`.** Give a commit that rewrites files without changing what they say the trailer `Content-Migration: true`, and it is skipped.
+- **A post's "Updated" date is the last commit to its `index` file.** Give a commit that rewrites files without changing what they say the trailer `Content-Migration: true`, and it is skipped.
 
 ## What breaks quietly
 
@@ -26,7 +26,6 @@ Qiushi's personal site and blog: posts, notes and code recipes. Agents do most o
 - **URLs have no trailing slash.** Compare paths through `publicPath`, since a build sees `/posts.html` where dev sees `/posts`.
 - **After changing a Markdown plugin or Expressive Code's options, delete `.astro/` and `node_modules/.astro/`.** Astro keeps serving the old rendering otherwise. After upgrading Expressive Code, look at `/showcase`, since the annotations use its internals.
 - **Cloudflare's dashboard calls the `cf:*` scripts by name.**
-- **`typescript` is a nightly on purpose:** checking `.astro` files with `tsc` needs it.
 
 ## Design
 

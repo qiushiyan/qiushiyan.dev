@@ -31,18 +31,17 @@ const runPost = async (post) => {
   const sources = (await readdir(code).catch(() => [])).filter(
     (file) => path.extname(file) in commands,
   );
-  if (results.size === 0 && sources.length === 0) {
-    if (name) console.log(`${post} has no code examples to run`);
-    return !name;
-  }
+  const examples = results.size > 0 || sources.length > 0;
+  if (!examples && !name) return true;
 
   console.log(post);
-  let ok = results.size > 0;
+  let ok = true;
   const fail = (file, why) => {
     ok = false;
     console.log(`  ✗ ${file}: ${why.replaceAll("\n", "\n    ")}`);
   };
-  if (results.size === 0) fail("code/", "the post shows no result (code/<name>.out or .json)");
+  if (!examples) console.log("  no examples to run");
+  else if (results.size === 0) fail("code/", "the post shows no result (code/<name>.out or .json)");
 
   for (const result of results) {
     const source = sources.find((file) => path.parse(file).name === path.parse(result).name);
