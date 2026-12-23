@@ -6,13 +6,10 @@ import type { CollectionEntry } from "astro:content";
 export type Post = CollectionEntry<"posts">;
 
 /** Published posts, newest first. */
-export const getPosts = async () =>
-  (await getCollection("posts", isPublished)).sort(byDateDesc);
+export const getPosts = async () => (await getCollection("posts", isPublished)).sort(byDateDesc);
 
 export const getAllTags = (posts: Post[]) =>
-  [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =>
-    a.localeCompare(b)
-  );
+  [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) => a.localeCompare(b));
 
 /** Other posts that share at least one tag with `post`, newest first. The pager already links its neighbours. */
 export const getRelatedPosts = (posts: Post[], post: Post, limit = 3) => {
@@ -23,7 +20,7 @@ export const getRelatedPosts = (posts: Post[], post: Post, limit = 3) => {
         other.id !== post.id &&
         other.id !== older?.id &&
         other.id !== newer?.id &&
-        other.data.tags.some((tag) => post.data.tags.includes(tag))
+        other.data.tags.some((tag) => post.data.tags.includes(tag)),
     )
     .slice(0, limit);
 };
@@ -38,5 +35,4 @@ export const getAdjacentPosts = (posts: Post[], post: Post) => {
 };
 
 /** URL form of a post tag: "Machine Learning" → "machine-learning". */
-export const tagSlug = (tag: string) =>
-  tag.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+export const tagSlug = (tag: string) => tag.toLowerCase().replace(/[^a-z0-9]+/g, "-");

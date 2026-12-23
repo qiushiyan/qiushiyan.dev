@@ -9,7 +9,7 @@ import TocRail from "@/components/article/toc-rail.astro";
 import TocScript from "@/components/article/toc-script.astro";
 import ViewCount from "@/components/article/view-count.astro";
 import ContentElements from "@/components/content-elements/content-elements.astro";
-import { pipelineFrontmatter } from "@/lib/content/articles";
+import { pipelineFrontmatter, tocHeadings } from "@/lib/content/articles";
 import { formatDate } from "@/lib/format";
 import { proseClasses } from "@/lib/prose";
 import { MAIN_CONTENT_ID } from "@/lib/site";
@@ -38,11 +38,19 @@ const {
   showReadingTime = false,
   showViewCount = false,
 } = Astro.props;
-const { Content, remarkPluginFrontmatter } = await render(entry);
+const {
+  Content,
+  headings: bodyHeadings,
+  remarkPluginFrontmatter,
+} = await render(entry);
 const { readingTime, lastModified, elements } = pipelineFrontmatter(
   remarkPluginFrontmatter
 );
 
+const headings =
+  entry.data.headings.length > 0
+    ? entry.data.headings
+    : tocHeadings(bodyHeadings);
 const kind = entry.collection === "posts" ? "post" : "note";
 const path = `/${entry.collection}/${entry.id}`;
 const date = entry.data.date.toISOString();
@@ -62,7 +70,7 @@ const tags = entry.collection === "posts" ? entry.data.tags : undefined;
   article={{ publishedTime: date, modifiedTime: lastModified, tags }}
 >
   <slot name="head" slot="head" />
-  <TocPopover slot="nav-controls" headings={entry.data.headings} />
+  <TocPopover slot="nav-controls" headings={headings} />
   <main id={MAIN_CONTENT_ID} class="pb-24">
     <div class:list={["article", proseClasses]}>
       <div class="relative">
@@ -95,7 +103,7 @@ const tags = entry.collection === "posts" ? entry.data.tags : undefined;
             )}
             {showViewCount && <ViewCount slug={entry.id} />}
           </p>
-          <TocRail headings={entry.data.headings} />
+          <TocRail headings={headings} />
         </div>
         <article
           class="article-column article-body"

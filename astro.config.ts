@@ -1,9 +1,11 @@
+import mdx from "@astrojs/mdx";
 import react from "@astrojs/react";
 import tailwindcss from "@tailwindcss/vite";
 import expressiveCode from "astro-expressive-code";
 import pagefind from "astro-pagefind";
 import { defineConfig, fontProviders } from "astro/config";
 
+import { articleCheck } from "./src/lib/article-check";
 import { expressiveCodeOptions, markdownProcessor } from "./src/lib/markdown";
 
 /*
@@ -19,11 +21,14 @@ export default defineConfig({
   devToolbar: { enabled: false },
   prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   integrations: [
-    // The recipe editor is the only React island.
+    // The recipe editor is the only React island; figures in posts render to static HTML.
     react(),
     expressiveCode(expressiveCodeOptions),
+    // Posts with figure components. It uses `markdown.processor` below, and follows Expressive Code.
+    mdx(),
     // Indexes the built pages for site search (src/components/site/site-search.astro).
     pagefind(),
+    articleCheck(),
   ],
   markdown: { syntaxHighlight: false, processor: markdownProcessor },
   fonts: [

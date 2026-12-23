@@ -6,7 +6,7 @@
   "ignorePatterns": ["worker-configuration.d.ts"],
   "overrides": [
     {
-      // The recipe editor is the only React code.
+      // The recipe editor, and the figures in posts.
       "files": ["**/*.tsx"],
       "plugins": ["react"],
       "rules": {

@@ -3,18 +3,21 @@ import { join } from "node:path";
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
-import { slug as slugify } from "github-slugger";
 import { parse as parseYaml } from "yaml";
 
+import { entryId } from "@/lib/content/entry-id";
 import { htmlToPlainText, renderInlineMarkdown } from "@/lib/markdown/inline";
 
 /*
   The site's content model. Posts and notes are Quarto's Markdown output in
-  content/; recipes are source files listed in content/recipes/index.yaml.
+  content/, or .mdx for a post that draws its own figures; recipes are source files listed in content/recipes/index.yaml.
   Read entries through src/lib/content/*, which hides drafts in production.
 */
 
-/** The `headings` list Quarto writes to frontmatter, with each title rendered for the table of contents. */
+/**
+ * The `headings` list Quarto writes to frontmatter, with each title rendered
+ * for the table of contents. An .mdx post has none: its page reads them from the body.
+ */
 const headings = z
   .array(z.object({ title: z.string(), slug: z.string(), depth: z.number() }))
   .default([])
@@ -38,12 +41,10 @@ const article = {
   headings,
 };
 
-/** Entries are keyed by their frontmatter slug, or else the slugified title. */
-const generateId = ({ data }: { data: Record<string, unknown> }) =>
-  typeof data.slug === "string" ? data.slug : slugify(String(data.title));
+const generateId = ({ data }: { data: Record<string, unknown> }) => entryId(data);
 
 const posts = defineCollection({
-  loader: glob({ pattern: "*/index.md", base: "./content/posts", generateId }),
+  loader: glob({ pattern: "*/index.{md,mdx}", base: "./content/posts", generateId }),
   schema: z
     .object({
       ...article,

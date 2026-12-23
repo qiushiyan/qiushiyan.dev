@@ -1,0 +1,124 @@
+---
+title: Give Your Agents Hindsight
+slug: give-your-agents-hindsight
+date: "2026-12-23"
+description: |
+  Looking back at old sessions helps your agents, and it helps you too.
+tags:
+  - LLM
+---
+
+import { CheckRuns, ModelAndContext, TestTimeline } from "./figures";
+
+I have a CLI called [Envoy](https://github.com/qiushiyan/envoy) that lets one agent ask another for a code review. I had a feeling that agents were relearning it every time, so I asked one to go through two weeks of my sessions and check.
+
+There wasn't a single usage error. But in 81 of 108 runs, the agent looked up the instructions before it started a review.
+
+There was another problem I didn't know about. Envoy kept track of each review in a file with a random name. An agent would start the review in one shell command, and by the next command it no longer knew what the file was called.
+
+Agents had come up with several ways to get it back. Some just took the newest file, which could have belonged to a different review.
+
+The agent's first idea was to improve the instructions. I asked if we could delete the manual instead, because I only ever do two things with Envoy: ask one agent, or ask several.
+
+So now there is one command to start a review, and the review skill shows it. The agent picks a name for the review, like `review-r1`, and uses the same name to get the result:
+
+``` bash
+envoy run review-r1 --with codex \
+  --prompt-file brief.md
+envoy collect review-r1
+```
+
+This is what worries me about agents working around problems. They're so good at it that you don't notice. The work gets done, just with more tokens and less attention left for the thing you asked for. And the next session starts from zero and does it all again.
+
+## Looking back
+
+Most of us don't need to care about things like speculative decoding, and a language model can stay a black box. What we can work on is what goes in with it:
+
+<ModelAndContext />
+
+Context can mean many things: the CLIs an agent runs, the skills and instructions it reads, what a tool prints when it fails, and the way you ask for help. That's what I mean by preparing agents for success.
+
+The problem is that we write all of this by guessing what an agent will need, and then rarely check. Our past sessions have the commands that failed, the detours, and every time you had to repeat yourself.
+
+So I've made a ritual of asking agents to read them. I have a skill for it called [improve-tool](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/improve-tool/SKILL.md), and I use it on my CLIs, my code review process, my notes, and the skill itself.
+
+## What to ask
+
+These are the questions I come back to. The first one is the one I ask most.
+
+| Question | What I found out |
+| --- | --- |
+| Is this worth keeping? | A check on my personal wiki complained in 32 of 51 sessions, mostly about things I didn't care about. I cut it from ten checks to three. |
+| Where do agents get stuck? | They kept guessing field names in the tool I use to search old sessions. |
+| What do I keep typing? | I was asking for this kind of analysis by hand, in almost the same words every time. That became improve-tool. |
+| What do you want to teach me? | When I ask an agent to wait for more evidence, I should tell it what would be enough. |
+
+The last one is about me. I had agents read my daily prompts and tell me about habits I hadn't noticed. I liked it enough to make it [a skill of its own](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/reflect/SKILL.md).
+
+## Fix it in the right place
+
+Once you know what's wrong, it's tempting to add another line to the instructions. That line costs context in every session, and agents may not follow it anyway. I ask these questions first:
+
+<my-steps>
+
+#### Can we remove it?
+
+One of my tools ended every session by suggesting what to work on next. For months it suggested the same task, which I never cared about.
+
+An agent studied the sessions and designed a smarter way to pick. I asked, "What if it suggests nothing at all?" It agreed that was better.
+
+#### Can code do it?
+
+Another tool waits for tests and code review, then tells the agent what to fix. In one session a test failed while the review was still running. The tool said to wait, but the agent read the log and fixed the test anyway.
+
+The agent was right, so I changed the tool. Now it passes on the first failure.
+
+<TestTimeline />
+
+#### Will the agent see it in time?
+
+The right field names for my search tool were in a reference file, and agents rarely opened it. I moved them to the first page of the skill, and there were far fewer errors after that.
+
+#### Is it clear?
+
+Sometimes I just haven't explained what I want clearly enough. Anthropic's [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) is a good place to start.
+
+</my-steps>
+
+## Look again
+
+A fix is also a guess. An agent once studied four failures and wrote a rule to catch them. When a second agent tried the rule on the same four, it caught two.
+
+So I go back after a change too. With Envoy, agents went from looking up the instructions in three out of four runs to fewer than one in five. But they still took about two minutes to get started, the same as before. That includes writing the request for the reviewer, so I don't know how much time the simpler command saved.
+
+You can also test a change before you rely on it. If you have two versions of a skill, you can't tell which one works better by reading them. You need some kind of harness that gives both versions the same task, a few times each, in fresh sessions.
+
+I built one for myself, and it has surprised me. improve-tool used to tell the agent to check its own writing before it finished. It almost never did, and a stronger sentence didn't help. Giving the check to a second agent did:
+
+<CheckRuns />
+
+Mine isn't public, but you can start small. Save a real task that went wrong. Write down what a good result looks like. Then run the old and the new version a few times each, and compare.
+
+## Try it yourself
+
+At the end of the day, session histories are plain text. Claude Code, Codex and Pi all store them as JSONL files on your machine, so any agent can read them.
+
+They are noisy, though. In 60 of my sessions, only about 2% of the text was the conversation. The rest was tool output and metadata. If you do this often, you will want to give agents a better way to search. I use [Obelisk](https://github.com/tommy0103/obelisk), which puts all my sessions in a database.
+
+You don't need it to begin. Pick one thing you've given your agents, and try this:
+
+``` md
+Look through my recent sessions in ~/.claude/projects that used <tool>. They are JSONL files and mostly tool output, so write a small script to pull out what you need.
+
+Find where agents had to work around something, guess, or do a step twice, and where I had to correct them or ask again. Count how often each one happened and show me a short example.
+
+Then tell me what you would change, starting with what we could remove. Try each fix on the examples you found. Which ones would it have helped, and what would it have made worse? Ask me before you build anything, because the logs don't show what I was fine with.
+```
+
+Claude Code deletes sessions after 30 days by default. If you want to look further back, raise `cleanupPeriodDays` in your settings.
+
+Matt Pocock's [/retro](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) is a good skill to read before you write your own. It looks at one session and suggests improvements to the agent's environment. Mine starts from a question and goes through many sessions. Yours should fit the projects you care about and the questions you keep asking.
+
+It doesn't need a schedule. Sometimes I look back after three days, sometimes after a month. The smallest version is a question I ask at the end of a session that used something new:
+
+> If there is one thing you could improve about the tool I asked you to use, what would help you the most?

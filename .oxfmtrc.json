@@ -1,5 +1,5 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  // content/ is what readers see: Quarto's generated Markdown and the recipe sources.
-  "ignorePatterns": ["content/", "worker-configuration.d.ts"]
+  // content/ is what readers see: the posts' text and the recipe sources. Figures beside a post are code.
+  "ignorePatterns": ["content/**/*.{md,mdx}", "content/recipes/", "worker-configuration.d.ts"]
 }

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import dictionary from "dictionary-en";
 import remarkDirective from "remark-directive";
 import remarkHeadingAttrs from "remark-heading-attrs";
+import remarkMdx from "remark-mdx";
 import remarkParse from "remark-parse";
 import remarkRetext from "remark-retext";
 import retextEnglish from "retext-english";
@@ -38,20 +39,24 @@ const remarkBlankUrls = () => (tree) => {
   });
 };
 
-const processor = unified()
-  .use(remarkParse)
-  .use(remarkDirective)
-  .use(remarkHeadingAttrs)
-  .use(remarkBlankUrls)
-  .use(
-    remarkRetext,
-    unified().use(retextEnglish).use(retextSpell, { dictionary }).use(retextIndefiniteArticle),
-  );
+const spellChecker = (syntax) =>
+  unified()
+    .use(remarkParse)
+    .use(syntax)
+    .use(remarkDirective)
+    .use(remarkHeadingAttrs)
+    .use(remarkBlankUrls)
+    .use(
+      remarkRetext,
+      unified().use(retextEnglish).use(retextSpell, { dictionary }).use(retextIndefiniteArticle),
+    );
+
+const processors = { ".md": spellChecker([]), ".mdx": spellChecker(remarkMdx) };
 
 const args = process.argv.slice(2);
 const paths = args.length
   ? args.map((file) => path.resolve(file))
-  : (await Array.fromAsync(glob("content/**/*.md", { cwd: root }))).map((file) =>
+  : (await Array.fromAsync(glob("content/**/*.{md,mdx}", { cwd: root }))).map((file) =>
       path.join(root, file),
     );
 
@@ -62,6 +67,7 @@ const files = await Promise.all(
     // match the file.
     const value = markdown.replace(FRONTMATTER, (match) => match.replace(/[^\n]/g, ""));
     const file = new VFile({ path: path.relative(root, filePath), value });
+    const processor = processors[path.extname(filePath)];
     await processor.run(processor.parse(file), file);
     file.messages = file.messages.filter(
       (message) => message.source !== "retext-spell" || !isAcronymOrUnit(message.actual),
