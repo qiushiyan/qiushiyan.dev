@@ -1,5 +1,6 @@
 ---
 title: Text Classification with Penalized Logistic Regression
+slug: text-classification-with-penalized-logistic-regression
 date: '2020-05-02'
 description: "Train a classification model with tidymodels to distinguish Charlotte\
   \ Bront\xEB from Emily Bront\xEB.\n"

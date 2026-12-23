@@ -1,0 +1,50 @@
+---
+import "@/styles/article.css";
+import "@/styles/content.css";
+
+import TocPopover from "@/components/article/toc-popover.astro";
+import TocRail from "@/components/article/toc-rail.astro";
+import TocScript from "@/components/article/toc-script.astro";
+import ContentElements from "@/components/content-elements/content-elements.astro";
+import { pipelineFrontmatter } from "@/lib/content/articles";
+import { proseClasses } from "@/lib/prose";
+import { MAIN_CONTENT_ID } from "@/lib/site";
+import {
+  Content,
+  frontmatter,
+} from "../../docs/showcase/index.mdx";
+import BaseLayout from "./base-layout.astro";
+
+/*
+  /showcase, which `astro dev` serves and no build contains (src/lib/showcase.ts):
+  docs/showcase/index.mdx set like a post, without a date or any entry in the
+  site's lists.
+*/
+const { toc, elements } = pipelineFrontmatter(frontmatter);
+---
+
+<BaseLayout title={frontmatter.title} description={frontmatter.description}>
+  <TocPopover slot="nav-controls" headings={toc} />
+  <main id={MAIN_CONTENT_ID} class="pb-24">
+    <div class:list={["article", proseClasses]}>
+      <div class="relative">
+        <header class="article-column not-prose grid gap-1 pt-12 sm:pt-20 xl:pb-10">
+          <h1 class="text-2xl/tight font-semibold tracking-tight">
+            {frontmatter.title}
+          </h1>
+          <p class="leading-normal text-muted-foreground">
+            {frontmatter.description}
+          </p>
+        </header>
+        <div class="article-column article-rail not-prose">
+          <TocRail headings={toc} />
+        </div>
+        <article class="article-column article-body">
+          <Content />
+        </article>
+      </div>
+    </div>
+  </main>
+  <ContentElements names={elements} />
+  <TocScript />
+</BaseLayout>

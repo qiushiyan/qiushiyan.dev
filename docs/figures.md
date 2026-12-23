@@ -5,26 +5,26 @@ as code beside its post and becomes static HTML at build. Treat the patterns her
 as a start: when a post needs something else, make it, as long as it passes
 [the checks](#before-you-finish).
 
-See them working at `/posts/figure-patterns` in `pnpm dev`. It is a draft post,
-so it never ships; its source is `content/posts/figure-patterns/figures.tsx`.
+See them working at `/showcase` in `pnpm dev`; the source is
+`docs/showcase/figures.tsx`.
 
 ## Decide what the reader should see
 
 Start from the sentence the figure has to prove, and leave out what doesn't serve
 it. If the prose already makes the point, skip the figure.
 
-| The point is                                 | Use                                            | Working example                              |
-| -------------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
-| an idea or how parts relate                  | a sketch                                       | the equation (hindsight), the loop (gallery) |
-| something sent that never arrives            | a sketch with a lost arrow                     | the lost reply (gallery)                     |
-| words someone said, and where they came from | HTML, words kept exact, a line from the source | the recalled notes (teaching)                |
-| what happened when                           | HTML rows on a shared axis                     | the failed test (hindsight)                  |
-| how many out of how many                     | HTML, one mark for each                        | the test runs (hindsight)                    |
-| what sits in which slot                      | an HTML grid                                   | the page table (teaching)                    |
-| what changes if you change one thing         | radio buttons, no script                       | the retry (gallery)                          |
-| a question worth guessing at                 | a disclosure, no script                        | the prediction (gallery)                     |
+| The point is                                 | Use                                            | Working example                               |
+| -------------------------------------------- | ---------------------------------------------- | --------------------------------------------- |
+| an idea or how parts relate                  | a sketch                                       | the equation (hindsight), the loop (showcase) |
+| something sent that never arrives            | a sketch with a lost arrow                     | the lost reply (showcase)                     |
+| words someone said, and where they came from | HTML, words kept exact, a line from the source | the recalled notes (teaching)                 |
+| what happened when                           | HTML rows on a shared axis                     | the failed test (hindsight)                   |
+| how many out of how many                     | HTML, one mark for each                        | the test runs (hindsight)                     |
+| what sits in which slot                      | an HTML grid                                   | the page table (teaching)                     |
+| what changes if you change one thing         | radio buttons, no script                       | the retry (showcase)                          |
+| a question worth guessing at                 | a disclosure, no script                        | the prediction (showcase)                     |
 
-"Gallery" is the draft post above; "hindsight" is `give-your-agents-hindsight` and
+"Showcase" is the page above; "hindsight" is `give-your-agents-hindsight` and
 "teaching" is `teaching-an-agent-to-teach-me`, each with its own `figures.tsx`.
 
 A sketch is for a model, with a few short labels. Anything read word for word, or
@@ -32,7 +32,7 @@ scanned closely, stays in the site's own type. A post can use both.
 
 ## Write one
 
-The post is `content/posts/<slug>/index.mdx`, with its figures in `figures.tsx`
+The post is `content/posts/<dir>/index.mdx`, with its figures in `figures.tsx`
 beside it:
 
 ```mdx
@@ -110,7 +110,8 @@ Look at the figure in its post, in a browser:
   well, with labels too small for a phone; its styles also leak into other figures
   unless scoped.
 - **No chart library.** The first post with real data should try Observable Plot,
-  rendered at build.
+  rendered at build. A chart of what an example printed reads its recorded JSON:
+  see [examples.md](examples.md).
 
 After changing Rough.js, its dependencies or the font, look at every sketch again:
 the lockfile is what keeps them drawn the same.

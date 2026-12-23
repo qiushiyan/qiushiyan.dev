@@ -6,6 +6,9 @@
   see migrations/):
     GET  /api/views/:slug → { views }
     POST /api/views/:slug → counts one view, then { views }
+
+  A deploy doesn't apply migrations. Run `pnpm db:migrate:prod` before pushing
+  code that needs one, or the counts go blank with no error on the page.
 */
 
 const noStore = { "Cache-Control": "no-store" };

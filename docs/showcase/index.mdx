@@ -1,0 +1,207 @@
+---
+title: Showcase
+description: Working samples of what a post can use.
+---
+
+import bySize from "./code/by-size.json";
+import { LostReply, MissChart, Prediction, RetryChoice, ToolLoop } from "./figures";
+
+This page exists only in `pnpm dev`. Read it beside its source, `docs/showcase/index.mdx`, and copy what you need. New syntax for posts gets a sample here in the change that adds it.
+
+## Code blocks
+
+### Title, caption and highlighted lines
+
+```ts
+#| filename: greet.ts
+#| caption: A caption takes Markdown, such as `greet`.
+// !mark(1:1)
+export const greet = (name: string) => `Hello, ${name}`;
+```
+
+Highlighted code also works in a sentence: _ts`greet("Ada")`_.
+
+### A note on a line
+
+```ts
+// !callout[/retries/] Three was enough in practice.
+const options = { retries: 3 };
+// !callout[/timeout/] In seconds. :right
+const timeout = 30;
+```
+
+### Folded lines
+
+```json
+// !collapse(1:4) collapsed
+{
+  "name": "showcase",
+  "private": true
+}
+```
+
+```json
+// !collapse(1:4)
+{
+  "starts": "open",
+  "without": "collapsed"
+}
+```
+
+### Tabs
+
+<code-switcher>
+
+```ts
+#| filename: client.ts
+await fetch("/api/views/hello", { method: "POST" });
+```
+
+```sh
+#| filename: terminal
+curl -X POST localhost:8787/api/views/hello
+```
+
+</code-switcher>
+
+## Code and what it prints
+
+The reasoning is in `docs/examples.md`. These blocks come from files in `code/`, and `pnpm examples showcase` runs them all again.
+
+### A helper the examples share
+
+An ordinary module. The post shows it once, and each example imports it. A helper readers don't need stays in `code/` and out of the post.
+
+```ts
+#| filename: lru.ts
+#| file: code/lru.ts
+```
+
+### An example and its result
+
+`two-slots.ts` prints `two-slots.out`.
+
+```ts
+#| filename: two-slots.ts
+#| file: code/two-slots.ts
+```
+
+```txt
+#| file: code/two-slots.out
+```
+
+Two slots is the size worth showing. A cache that forgot to move `A` back to the newest place would print 5 here, and the right answer at every other size.
+
+### A result in a chart and a sentence
+
+`by-size.ts` prints JSON, so the post can import it. The chart, its description and this sentence all read the same numbers: going from one slot to two saves {bySize[1] - bySize[2]} reads.
+
+<MissChart misses={bySize} reads={6} />
+
+## Text blocks
+
+### Callout
+
+<my-callout title="Before you start">
+
+An aside set off from the text. Without a `title` it says "Note".
+
+</my-callout>
+
+### Margin note
+
+<div class="column-margin">
+
+This sits in the margin on a wide screen, and in the text on a phone.
+
+</div>
+
+A margin note goes just before the paragraph it belongs to.
+
+### Steps
+
+<my-steps>
+
+#### Name the step
+
+Each `####` heading starts a numbered step.
+
+#### Say what happens
+
+A step can hold anything, code and figures included.
+
+</my-steps>
+
+### Conversation
+
+<my-chat title="December 14">
+
+<my-message from="me">
+
+Can you explain it without the counterexample?
+
+</my-message>
+
+<my-message from="agent">
+
+Yes. First the three tables, then how they connect.
+
+</my-message>
+
+</my-chat>
+
+### Two columns
+
+<div class="two-column">
+
+<div class="col-span-1">
+
+**Before.** Each post had two sources.
+
+</div>
+
+<div class="col-span-1">
+
+**After.** Each post has one.
+
+</div>
+
+</div>
+
+### Image
+
+The alt text is also the caption. To set a width, or the `wider` class for a picture that needs the page's right side, write an `<img>` tag.
+
+![A window with a title bar](./window.svg)
+
+### Embedded page
+
+<iframe src="/about" title="The about page" caption="A page of this site" height="16rem"></iframe>
+
+## Figures
+
+The reasoning is in `docs/figures.md`, and the source is `figures.tsx` beside this file. The published posts have more: a timeline, a count of runs, an array layout and a conversation joined to its source.
+
+### A loop
+
+Few boxes, placed by hand so the story starts at the top left. Two arrows between the same pair are shifted apart, and the box that matters is the only one filled.
+
+<ToolLoop />
+
+### Something that never arrives
+
+The line stops short with a cross, so the figure still says "lost" without its color or its label.
+
+<LostReply />
+
+### One choice, two outcomes
+
+For a point the reader can test by changing one thing. It needs no script, and each side is a complete figure on its own.
+
+<RetryChoice />
+
+### Guess first
+
+A question the reader can answer before seeing the answer. The browser does the opening and closing.
+
+<Prediction />

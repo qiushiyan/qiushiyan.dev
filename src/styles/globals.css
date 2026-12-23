@@ -48,7 +48,8 @@
     var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
 
-  /* The site's text column: 36rem of text plus its gutters, shared by the nav and every page. */
+  /* The site's text column: 36rem of text plus its gutters, shared by the nav and every
+     page. Articles set the same 36rem as `--measure` in article.css; change both. */
   --container-column: 38rem;
 
   --radius-lg: var(--radius);
