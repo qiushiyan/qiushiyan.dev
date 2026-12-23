@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to coding agents when working with code in this repository.
 
 Qiushi's personal site and blog: posts, notes and code recipes. Agents do most of the writing and the code; Qiushi directs and edits. Astro builds every page to a static file, served by Cloudflare. The only code that runs per request is `worker/`, which counts post views.
 
