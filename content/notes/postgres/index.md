@@ -3,22 +3,14 @@ title: Postgres
 slug: postgres
 date: '2024-11-04'
 category: Database
-headings:
-- title: Views and Materialized Views
-  slug: views-and-materialized-views
-  depth: 2
-- title: Working with Data Duplication
-  slug: working-with-data-duplication
-  depth: 2
+description: "Notes on Views and Materialized Views and Working with Data Duplication."
 ---
 
-## Views and Materialized Views {#views-and-materialized-views}
+## Views and Materialized Views
 
-Cache the historical part of an expensive query (everything except the
-latest two days) in a materialized view, then union it with the live
-data. This way, we get both fast queries and up-to-date data.
+Cache the historical part of an expensive query (everything except the latest two days) in a materialized view, then union it with the live data. This way, we get both fast queries and up-to-date data.
 
-``` sql
+```sql
 -- create the materialized view
 CREATE MATERIALIZED VIEW historical_data AS
 SELECT id, avg(duration) as avg_duration
@@ -37,11 +29,11 @@ FROM historical_data;
 REFRESH MATERIALIZED VIEW historical_data;
 ```
 
-## Working with Data Duplication {#working-with-data-duplication}
+## Working with Data Duplication
 
 Pick the latest record per group with `DISTINCT ON` and `ORDER BY`:
 
-``` sql
+```sql
 -- get the highest score for each student and the associated subject
 SELECT DISTINCT ON (name) name, subject, score
 FROM student_scores
@@ -55,7 +47,7 @@ ORDER BY url, timestamp DESC
 
 Add an `is_duplicate` flag with window functions:
 
-``` sql
+```sql
 CREATE VIEW table_with_duplicates AS (
   SELECT id,
     ROW_NUMBER() OVER (

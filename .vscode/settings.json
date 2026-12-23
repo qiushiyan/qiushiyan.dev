@@ -4,8 +4,5 @@
   "editor.formatOnSave": true,
   "files.autoSave": "onFocusChange",
   "cSpell.caseSensitive": false,
-  "cSpell.words": ["Diffing"],
-  "[lua]": {
-    "editor.defaultFormatter": "sumneko.lua"
-  }
+  "cSpell.words": ["Diffing"]
 }

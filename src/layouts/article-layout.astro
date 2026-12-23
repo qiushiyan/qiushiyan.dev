@@ -9,7 +9,7 @@ import TocRail from "@/components/article/toc-rail.astro";
 import TocScript from "@/components/article/toc-script.astro";
 import ViewCount from "@/components/article/view-count.astro";
 import ContentElements from "@/components/content-elements/content-elements.astro";
-import { pipelineFrontmatter, tocHeadings } from "@/lib/content/articles";
+import { pipelineFrontmatter } from "@/lib/content/articles";
 import { formatDate } from "@/lib/format";
 import { proseClasses } from "@/lib/prose";
 import { MAIN_CONTENT_ID } from "@/lib/site";
@@ -38,19 +38,14 @@ const {
   showReadingTime = false,
   showViewCount = false,
 } = Astro.props;
+const { Content, remarkPluginFrontmatter } = await render(entry);
 const {
-  Content,
-  headings: bodyHeadings,
-  remarkPluginFrontmatter,
-} = await render(entry);
-const { readingTime, lastModified, elements } = pipelineFrontmatter(
-  remarkPluginFrontmatter
-);
+  readingTime,
+  lastModified,
+  toc: headings,
+  elements,
+} = pipelineFrontmatter(remarkPluginFrontmatter);
 
-const headings =
-  entry.data.headings.length > 0
-    ? entry.data.headings
-    : tocHeadings(bodyHeadings);
 const kind = entry.collection === "posts" ? "post" : "note";
 const path = `/${entry.collection}/${entry.id}`;
 const date = entry.data.date.toISOString();

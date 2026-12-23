@@ -9,6 +9,8 @@ export type AstroFile = VFile & {
 export type PipelineFrontmatter = {
   readingTime: number;
   lastModified?: string;
+  /** The h2s and h3s, with each title as HTML. */
+  toc: { slug: string; depth: number; html: string }[];
   /** Interactive custom elements the content uses (see elements.ts). */
   elements: string[];
 };

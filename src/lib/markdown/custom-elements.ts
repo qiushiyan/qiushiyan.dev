@@ -6,7 +6,7 @@ import type { Element, Root } from "hast";
 import type { AstroFile } from "./types";
 
 /*
-  Raw HTML elements in Quarto's output. Static ones become plain HTML here
+  Raw HTML elements in the content. Static ones become plain HTML here
   (styled in src/styles/content.css); interactive ones (elements.ts) stay as
   custom elements and are recorded in the entry's `elements` frontmatter, so
   the page loads their scripts.

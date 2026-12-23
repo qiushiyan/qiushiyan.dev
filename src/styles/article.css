@@ -8,7 +8,7 @@
   `.article`, which spans the page.
 
   Class names inside the content (`column-margin`, `wider`, `two-column`,
-  `column-body-outset`) come from the Quarto export, so they are styled here
+  `column-body-outset`) are written in the posts, so they are styled here
   in plain CSS.
 */
 

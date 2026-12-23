@@ -14,11 +14,8 @@ import type { Element, Root } from "hast";
   are read by the Expressive Code plugin in code-annotations.ts.
 */
 
-// Pandoc writes ```default for fences it can't attribute to a language.
-const langAliases: Record<string, string> = { default: "markdown" };
-
-// Only these keys are read, so Quarto chunk options such as `#| echo: false`
-// stay visible in the posts about Quarto.
+// Only these keys are read, so chunk options such as `#| echo: false` stay
+// visible in the post about Quarto.
 const META_LINE = /^#\|\s*(filename|caption):\s*(.*)$/;
 
 const codeOf = (pre: Element) => {
@@ -44,14 +41,6 @@ const takeCodeMeta = (code: Element) => {
   return meta;
 };
 
-const fixLang = (code: Element) => {
-  const classes = (code.properties.className as string[] | undefined) ?? [];
-  code.properties.className = classes.map((name) => {
-    const lang = name.replace(/^language-/, "");
-    return lang in langAliases ? `language-${langAliases[lang]}` : name;
-  });
-};
-
 const langOf = (code: Element) =>
   String((code.properties.className as string[] | undefined)?.[0] ?? "").replace(/^language-/, "");
 
@@ -61,7 +50,6 @@ export const rehypeCodeMeta = () => (tree: Root) => {
     if (node.tagName !== "pre" || !parent || index === undefined) return;
     const code = codeOf(node);
     if (!code) return;
-    fixLang(code);
     const { filename, caption } = takeCodeMeta(code);
     if (filename) {
       code.data = {
@@ -92,7 +80,6 @@ export const rehypeCodeSwitcher = () => (tree: Root) => {
       if (child.type !== "element" || child.tagName !== "pre") return [];
       const code = codeOf(child);
       if (!code) return [];
-      fixLang(code);
       const { filename } = takeCodeMeta(code);
       return [{ pre: child, label: filename ?? langOf(code) }];
     });

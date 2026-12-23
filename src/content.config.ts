@@ -9,27 +9,10 @@ import { entryId } from "@/lib/content/entry-id";
 import { htmlToPlainText, renderInlineMarkdown } from "@/lib/markdown/inline";
 
 /*
-  The site's content model. Posts and notes are Quarto's Markdown output in
-  content/, or .mdx for a post that draws its own figures; recipes are source files listed in content/recipes/index.yaml.
+  The site's content model. Posts and notes are Markdown, or .mdx when
+  they use components; recipes are source files listed in content/recipes/index.yaml.
   Read entries through src/lib/content/*, which hides drafts in production.
 */
-
-/**
- * The `headings` list Quarto writes to frontmatter, with each title rendered
- * for the table of contents. An .mdx post has none: its page reads them from the body.
- */
-const headings = z
-  .array(z.object({ title: z.string(), slug: z.string(), depth: z.number() }))
-  .default([])
-  .transform((list) =>
-    Promise.all(
-      list.map(async ({ title, slug, depth }) => ({
-        slug,
-        depth,
-        html: await renderInlineMarkdown(title),
-      })),
-    ),
-  );
 
 /** Fields posts and notes share. */
 const article = {
@@ -38,7 +21,6 @@ const article = {
   slug: z.string().optional(),
   /** Drafts show in development only. */
   draft: z.boolean().default(false),
-  headings,
 };
 
 const generateId = ({ data }: { data: Record<string, unknown> }) => entryId(data);
@@ -62,33 +44,14 @@ const posts = defineCollection({
     }),
 });
 
-/** Notes have no summary of their own; describe them by the topics (H2s) they cover. */
-const describeNote = (noteHeadings: { html: string; depth: number }[]) => {
-  const topics = noteHeadings
-    .filter((heading) => heading.depth === 2)
-    .map((heading) => htmlToPlainText(heading.html));
-  // Topics such as "Resource Hints: Preconnect, Prefetch, and Preload" have
-  // commas of their own, so the list falls back to semicolons.
-  const separator = topics.some((topic) => topic.includes(",")) ? "; " : ", ";
-  const listed = topics.slice(0, 3);
-  const rest = topics.length - listed.length;
-  return rest > 0
-    ? `Notes on ${listed.join(separator)}${separator}and ${rest} more topics.`
-    : `Notes on ${new Intl.ListFormat("en").format(listed)}.`;
-};
-
 const notes = defineCollection({
-  loader: glob({ pattern: "*/index.md", base: "./content/notes", generateId }),
-  schema: z
-    .object({
-      ...article,
-      category: z.string().default("Other"),
-      description: z.string().optional(),
-    })
-    .transform((data) => ({
-      ...data,
-      description: data.description ?? describeNote(data.headings),
-    })),
+  loader: glob({ pattern: "*/index.{md,mdx}", base: "./content/notes", generateId }),
+  schema: z.object({
+    ...article,
+    category: z.string().default("Other"),
+    /** Plain text, for meta tags. */
+    description: z.string(),
+  }),
 });
 
 /**

@@ -6,33 +6,11 @@ description: "Train a classification model with tidymodels to distinguish Charlo
 tags:
 - R
 - Machine Learning
-headings:
-- title: Comparing Word Frequency
-  slug: comparing-word-frequency
-  depth: 2
-- title: Modeling
-  slug: modeling
-  depth: 2
-- title: Data Preprocessing
-  slug: data-preprocessing
-  depth: 3
-- title: Train a Penalized Logistic Regression Model
-  slug: train-a-penalized-logistic-regression-model
-  depth: 3
-- title: Tuning lambda
-  slug: tuning-lambda
-  depth: 3
 ---
 
-This article demonstrates text classification using the
-[`tidymodels`](https://www.tidymodels.org/) framework. Data are
-downloaded via the [`gutenbergr`](https://docs.ropensci.org/gutenbergr/)
-package and include 5 books written by either Emily Brontë or Charlotte
-Brontë. The goal is to predict the author from the words in a line, that
-is, the probability of a line being written by one sister rather than
-the other.
+This article demonstrates text classification using the [`tidymodels`](https://www.tidymodels.org/) framework. Data are downloaded via the [`gutenbergr`](https://docs.ropensci.org/gutenbergr/) package and include 5 books written by either Emily Brontë or Charlotte Brontë. The goal is to predict the author from the words in a line, that is, the probability of a line being written by one sister rather than the other.
 
-``` r
+```r
 library(dplyr)
 # !collapse(1:8)
 #> 
@@ -52,7 +30,7 @@ library(gutenbergr)
 
 The cleaned `books` dataset contains lines as individual rows.
 
-``` r
+```r
 mirror_url <- "http://mirrors.xmission.com/gutenberg/"
 
 books <- gutenberg_works(author %in% c("Brontë, Emily", "Brontë, Charlotte")) %>%
@@ -83,17 +61,9 @@ books
 #> # ℹ 59,273 more rows
 ```
 
-To obtain the tidy text structure illustrated in [Text Mining with
-R](https://www.tidytextmining.com/), I use `unnest_tokens()` to tokenize
-the text and remove all the stop words. I also removed characters like
-`'`, `'s`, `'` and whitespace to get valid column names after widening.
-It turns out this also served as a sort of stemming (heathcliff’s
-becomes heathcliff)! Then low-frequency words (less than 0.05% of an
-author’s total word count) are removed. The cutoff may be a little too
-high if you plot the histogram, but I really need it to save computing
-effort on my laptop :sweat_smile:.
+To obtain the tidy text structure illustrated in [Text Mining with R](https://www.tidytextmining.com/), I use `unnest_tokens()` to tokenize the text and remove all the stop words. I also removed characters like `'`, `'s`, `'` and whitespace to get valid column names after widening. It turns out this also served as a sort of stemming (heathcliff’s becomes heathcliff)! Then low-frequency words (less than 0.05% of an author’s total word count) are removed. The cutoff may be a little too high if you plot the histogram, but I really need it to save computing effort on my laptop :sweat_smile:.
 
-``` r
+```r
 clean_books <- books %>%
     unnest_tokens(word, text) %>%
     anti_join(stop_words) %>%
@@ -112,14 +82,11 @@ tidy_books <- clean_books %>%
 #> Joining with `by = join_by(author)`
 ```
 
-## Comparing Word Frequency {#comparing-word-frequency}
+## Comparing Word Frequency
 
-Before building a predictive model, let’s do some EDA to see how
-differently the sisters use particular words. This also sheds light on
-what to expect from the text classification. We will compare word
-frequency (proportion) between the two sisters.
+Before building a predictive model, let’s do some EDA to see how differently the sisters use particular words. This also sheds light on what to expect from the text classification. We will compare word frequency (proportion) between the two sisters.
 
-``` r
+```r
 tidy_books %>%
     group_by(author, total) %>%
     count(word) %>%
@@ -152,25 +119,17 @@ tidy_books %>%
 class="wider" width="1000" height="600"
 alt="Comparing word frequency of two sisters" />
 
-Words that fall on or near the dotted line (such as “home”, “head”, and
-“half”) are used with similar frequency by both sisters. In contrast,
-words positioned far from the line indicate a preference by one author
-over the other. For instance, “heathcliff”, “linton”, and “catherine”
-appear more frequently in one sister’s works compared to the other’s.
+Words that fall on or near the dotted line (such as “home”, “head”, and “half”) are used with similar frequency by both sisters. In contrast, words positioned far from the line indicate a preference by one author over the other. For instance, “heathcliff”, “linton”, and “catherine” appear more frequently in one sister’s works compared to the other’s.
 
-What does this plot tell us? Judged only by word frequency, there are a
-number of words that are quite characteristic of Emily Brontë (upper
-left corner). Charlotte, on the other hand, has few representative words
-(bottom right corner). We will investigate this further in the model.
+What does this plot tell us? Judged only by word frequency, there are a number of words that are quite characteristic of Emily Brontë (upper left corner). Charlotte, on the other hand, has few representative words (bottom right corner). We will investigate this further in the model.
 
-## Modeling {#modeling}
+## Modeling
 
-### Data Preprocessing {#data-preprocessing}
+### Data Preprocessing
 
-There are 430 features (words) and 32029 observations in total.
-Approximately 18% of the responses are 1 (Emily Brontë).
+There are 430 features (words) and 32029 observations in total. Approximately 18% of the responses are 1 (Emily Brontë).
 
-``` r
+```r
 tidy_books %>%
     count(author) %>%
     mutate(prop = n / sum(n))
@@ -181,11 +140,9 @@ tidy_books %>%
 #> 2 Emily Brontë     15310 0.276
 ```
 
-Now it’s time to widen the data into a structure suitable for modeling,
-similar to a document-term matrix, with each row being a line and each
-column a word count.
+Now it’s time to widen the data into a structure suitable for modeling, similar to a document-term matrix, with each row being a line and each column a word count.
 
-``` r
+```r
 library(tidymodels)
 # !collapse(1:15) collapsed
 #> ── Attaching packages ────────────────────────────────────── tidymodels 1.1.0 ──
@@ -239,20 +196,19 @@ model_df
 #> #   times <int>, guess <int>, wind <int>, house <int>, set <int>, …
 ```
 
-### Train a Penalized Logistic Regression Model {#train-a-penalized-logistic-regression-model}
+### Train a Penalized Logistic Regression Model
 
 Split the data into a training set and a testing set.
 
-``` r
+```r
 book_split <- initial_split(model_df)
 book_train <- training(book_split)
 book_test <- testing(book_split)
 ```
 
-Specify an L1-penalized logistic model, center and scale all predictors,
-and combine them into a `workflow` object.
+Specify an L1-penalized logistic model, center and scale all predictors, and combine them into a `workflow` object.
 
-``` r
+```r
 logistic_spec <- logistic_reg(penalty = 0.05, mixture = 1) %>%
     set_engine("glmnet")
 
@@ -269,12 +225,9 @@ initial_fit <- book_wf %>%
     fit(data = book_train)
 ```
 
-`initial_fit` is a simple fitted regression model without any
-hyper-parameters. By default, `glmnet` calls for 100 values of lambda
-even if I specify lambda = 0.05, so the extracted results aren’t that
-helpful.
+`initial_fit` is a simple fitted regression model without any hyper-parameters. By default, `glmnet` calls for 100 values of lambda even if I specify lambda = 0.05, so the extracted results aren’t that helpful.
 
-``` r
+```r
 initial_fit %>%
     extract_fit_parsnip() %>%
     tidy()
@@ -301,10 +254,9 @@ initial_fit %>%
 #> # ℹ 421 more rows
 ```
 
-We can make predictions with `initial_fit` anyway, and examine metrics
-like overall accuracy.
+We can make predictions with `initial_fit` anyway, and examine metrics like overall accuracy.
 
-``` r
+```r
 initial_predict <- predict(initial_fit, book_test) %>%
     bind_cols(predict(initial_fit, book_test, type = "prob")) %>%
     bind_cols(book_test %>% select(author, line_index))
@@ -330,7 +282,7 @@ initial_predict
 
 How good is our initial model?
 
-``` r
+```r
 initial_predict %>%
     accuracy(truth = author, estimate = .pred_class)
 #> # A tibble: 1 × 3
@@ -339,16 +291,13 @@ initial_predict %>%
 #> 1 accuracy binary         0.771
 ```
 
-Nearly 84% of all predictions are right. This isn’t a very satisfactory
-result since “Charlotte Brontë” accounts for 81% of `author`, making our
-model only slightly better than a classifier that assigns “Charlotte
-Brontë” to every line.
+Nearly 84% of all predictions are right. This isn’t a very satisfactory result since “Charlotte Brontë” accounts for 81% of `author`, making our model only slightly better than a classifier that assigns “Charlotte Brontë” to every line.
 
-### Tuning lambda {#tuning-lambda}
+### Tuning lambda
 
 We can find an appropriate penalty by tuning the model with resampling.
 
-``` r
+```r
 logistic_wf_tune <- book_wf %>%
     update_model(logistic_spec %>% set_args(penalty = tune()))
 
@@ -356,18 +305,16 @@ lambda_grid <- grid_regular(penalty(), levels = 100)
 book_folds <- vfold_cv(book_train, v = 10)
 ```
 
-Here we build a set of 10 cross-validation resamples and set
-`levels = 100` to try 100 choices of lambda ranging from 0 to 1. Then we
-tune the lambda grid with the resamples.
+Here we build a set of 10 cross-validation resamples and set `levels = 100` to try 100 choices of lambda ranging from 0 to 1. Then we tune the lambda grid with the resamples.
 
-``` r
+```r
 logistic_results <- logistic_wf_tune %>%
     tune_grid(resamples = book_folds, grid = lambda_grid)
 ```
 
 We can plot the model metrics across different choices of lambda.
 
-``` r
+```r
 logistic_results %>%
     collect_metrics() %>%
     mutate(
@@ -386,16 +333,9 @@ logistic_results %>%
 ![Classification metrics across strength of L1
 regularization](index_files/figure-commonmark/unnamed-chunk-15-1.png)
 
-OK, both metrics decrease monotonically as lambda increases, but change
-little once lambda is greater than 0.1, which is essentially random
-guessing based on each author’s share of the data. The model is
-generally better with a small penalty, suggesting that most predictors
-are fairly important to the model. We may still lean towards a larger
-penalty with slightly worse performance, because it leads to a simpler
-model. So we may want to choose lambda from the top rows of the
-following data frame.
+OK, both metrics decrease monotonically as lambda increases, but change little once lambda is greater than 0.1, which is essentially random guessing based on each author’s share of the data. The model is generally better with a small penalty, suggesting that most predictors are fairly important to the model. We may still lean towards a larger penalty with slightly worse performance, because it leads to a simpler model. So we may want to choose lambda from the top rows of the following data frame.
 
-``` r
+```r
 top_models <- logistic_results %>%
     show_best(metric = "roc_auc", n = 100) %>%
     arrange(desc(penalty)) %>%
@@ -419,12 +359,9 @@ top_models
 #> # ℹ 69 more rows
 ```
 
-`select_best()` would return the 9th row, with lambda = 0.000586, for
-its highest performance on `roc_auc`. But I’ll stick to the principle of
-parsimony and pick $\lambda \approx 0.00376$ at the cost of a 0.005 drop
-in `roc_auc` and a 0.001 drop in `accuracy`.
+`select_best()` would return the 9th row, with lambda = 0.000586, for its highest performance on `roc_auc`. But I’ll stick to the principle of parsimony and pick $\lambda \approx 0.00376$ at the cost of a 0.005 drop in `roc_auc` and a 0.001 drop in `accuracy`.
 
-``` r
+```r
 logistic_results %>%
     select_best(metric = "roc_auc")
 #> # A tibble: 1 × 2
@@ -437,10 +374,9 @@ book_wf_final <- finalize_workflow(logistic_wf_tune,
 )
 ```
 
-Now the model specification in the workflow is filled with the picked
-lambda:
+Now the model specification in the workflow is filled with the picked lambda:
 
-``` r
+```r
 book_wf_final %>% extract_spec_parsnip()
 # !collapse(1:7)
 #> Logistic Regression Model Specification (classification)
@@ -452,10 +388,9 @@ book_wf_final %>% extract_spec_parsnip()
 #> Computational engine: glmnet
 ```
 
-Next, fit the best model on the training set and evaluate it against the
-test set.
+Next, fit the best model on the training set and evaluate it against the test set.
 
-``` r
+```r
 logistic_final <- last_fit(book_wf_final, split = book_split)
 
 logistic_final %>%
@@ -469,7 +404,7 @@ logistic_final %>%
 #> 3 brier_class binary        0.0895 Preprocessor1_Model1
 ```
 
-``` r
+```r
 logistic_final %>%
     collect_predictions() %>%
     roc_curve(truth = author, `.pred_Emily Brontë`) %>%
@@ -478,17 +413,11 @@ logistic_final %>%
 
 ![](index_files/figure-commonmark/unnamed-chunk-20-1.png)
 
-The accuracy of our logistic model rises by roughly 9% to 93.8%, with
-`roc_auc` at nearly 0.904. This is pretty good!
+The accuracy of our logistic model rises by roughly 9% to 93.8%, with `roc_auc` at nearly 0.904. This is pretty good!
 
-We can also check the confusion matrix. The model did well at
-identifying Charlotte Brontë (low false positive rate, high
-sensitivity), yet suffers a relatively high false negative rate (it
-mistakenly identifies 39% of Emily Brontë as Charlotte Brontë, aka low
-specificity). This is partly due to class imbalance (four of the five
-books were written by Charlotte).
+We can also check the confusion matrix. The model did well at identifying Charlotte Brontë (low false positive rate, high sensitivity), yet suffers a relatively high false negative rate (it mistakenly identifies 39% of Emily Brontë as Charlotte Brontë, aka low specificity). This is partly due to class imbalance (four of the five books were written by Charlotte).
 
-``` r
+```r
 logistic_final %>%
     collect_predictions() %>%
     conf_mat(truth = author, estimate = .pred_class)
@@ -498,14 +427,9 @@ logistic_final %>%
 #>   Emily Brontë                    2         1144
 ```
 
-To examine the effect of predictors, we again use `fit` and
-`pull_workflow` to extract the model fit. Variable importance plots
-implemented in the [vip](https://koalaverse.github.io/vip/index.html)
-package provide an intuitive way to visualize the importance of
-predictors, using the absolute value of the t-statistic as a measure of
-VI.
+To examine the effect of predictors, we again use `fit` and `pull_workflow` to extract the model fit. Variable importance plots implemented in the [vip](https://koalaverse.github.io/vip/index.html) package provide an intuitive way to visualize the importance of predictors, using the absolute value of the t-statistic as a measure of VI.
 
-``` r
+```r
 library(vip)
 #> 
 #> Attaching package: 'vip'
@@ -551,9 +475,6 @@ logistic_vi %>%
 height="1000"
 alt="Variable importance plot for penalized logistic regression" />
 
-Is it cheating to use character names to classify authors? Next time, I
-should consider including more books and removing names.
+Is it cheating to use character names to classify authors? Next time, I should consider including more books and removing names.
 
-Note that variable importance in the left panel is generally smaller
-than in the right one, which matches the word frequency plot: Emily
-Brontë has more and stronger characteristic words.
+Note that variable importance in the left panel is generally smaller than in the right one, which matches the word frequency plot: Emily Brontë has more and stronger characteristic words.

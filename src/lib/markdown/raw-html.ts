@@ -3,8 +3,8 @@ import { visit } from "unist-util-visit";
 import type { Root } from "mdast";
 
 /*
-  Fixes for raw HTML in Quarto's output, at the Markdown stage (before the
-  HTML is parsed).
+  Fixes for raw HTML in .md files, at the Markdown stage (before the HTML is
+  parsed).
 */
 
 /*
@@ -24,9 +24,9 @@ export const remarkCloseCustomElements = () => (tree: Root) => {
 };
 
 /*
-  Quarto writes an image with attributes (`{.wider width=…}`) as a raw <img>,
-  which Astro's image pipeline skips: its relative path would break and the
-  file would ship unoptimised. As a Markdown image node it is collected,
+  An image with attributes (a width, the `wider` class) is a raw <img>, which
+  Astro's image pipeline skips: its relative path would break and the file
+  would ship unoptimised. As a Markdown image node it is collected,
   resized and fingerprinted like `![](…)`, keeping its attributes.
 */
 const RAW_IMG = /^<img\s([^<>]*?)\/?>$/i;

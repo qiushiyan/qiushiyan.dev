@@ -23,7 +23,7 @@ One evening I spent several hours trying to understand page tables. Near the end
 
 I don't have the patience to go through a textbook page by page. Usually I skim the start of a chapter, ask the agent which parts matter, and start asking questions. For networking, which I've only just started, I first watched two introductory videos and wrote down whatever confused me:
 
-``` md
+```md
 #| filename: questions-along-the-way.md
 - I don't understand what a socket actually is.
 - I never dug into the relationship between REST and HTTP, even though I've built so many RESTful APIs.
@@ -41,7 +41,7 @@ For sockets, it went back to something from the previous chapter. Every process 
 
 Programs use virtual addresses, and something has to translate them into real locations in memory. I thought that if you had a virtual address, you could do some bit arithmetic and get the physical one. Then, while watching a video, I realized that two processes can use the same virtual address for completely different data. If translation is a function, it needs another argument:
 
-``` js
+```js
 translate(virtualAddress)
 translate(addressSpace, virtualAddress)
 ```
@@ -84,7 +84,7 @@ I had also switched models that day and slept on it, so I can't say how much of 
 
 The instructions I started with assumed I would read the book:
 
-``` md
+```md
 #| filename: CLAUDE.md, day 1
 He reads the PDF himself. Your part: answer his questions about one passage at a time, keep his running notes, and write small Rust programs that make a section concrete.
 
@@ -119,7 +119,7 @@ It redid the explanation in that order, and I didn't need the counterexamples an
 
 The page table evening added a rule too:
 
-``` md
+```md
 #| filename: CLAUDE.md, now
 Record what he can explain, follow with guidance or independently predict. Reserve `solid` for a specific demonstrated skill. ... Permission to move on says nothing about mastery.
 ```

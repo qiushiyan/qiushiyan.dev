@@ -1,4 +1,4 @@
-import { unified } from "@astrojs/markdown-remark";
+import { rehypeHeadingIds, unified } from "@astrojs/markdown-remark";
 import rehypeRaw from "rehype-raw";
 import remarkHeadingAttrs from "remark-heading-attrs";
 import remarkUnwrapImages from "remark-unwrap-images";
@@ -9,19 +9,19 @@ import { rehypeInlineCode } from "./inline";
 import { rehypeMdxElements } from "./mdx-elements";
 import { remarkArticleMetadata } from "./metadata";
 import { remarkCloseCustomElements, remarkRawImages } from "./raw-html";
+import { rehypeToc } from "./toc";
 import type { Root } from "hast";
 import type { VFile } from "vfile";
 
 export { expressiveCodeOptions } from "./expressive-code";
 
 /*
-  The Markdown pipeline for everything in content/: Quarto's GFM output, and
-  the .mdx posts that draw their own figures.
+  The Markdown pipeline for everything in content/, .md and .mdx alike.
   Astro runs these plugins during content sync, in Node; Expressive Code's
   rehype plugin is appended after them by its integration.
 
     remark: {#id} headings → raw HTML fixes → image unwrapping → metadata
-    rehype: parse raw HTML (or MDX tags) → code switchers → code meta → custom elements → inline code
+    rehype: parse raw HTML (or MDX tags) → code switchers → code meta → custom elements → inline code → heading ids → table of contents
 */
 /** MDX has parsed its tags already, and rehype-raw throws on the nodes it makes. */
 const rehypeRawHtml = () => {
@@ -31,7 +31,6 @@ const rehypeRawHtml = () => {
 };
 
 export const markdownProcessor = unified({
-  // Quarto already writes typographic quotes and dashes.
   smartypants: false,
   remarkPlugins: [
     remarkHeadingAttrs,
@@ -48,5 +47,7 @@ export const markdownProcessor = unified({
     rehypeCodeMeta,
     rehypeCustomElements,
     rehypeInlineCode,
+    rehypeHeadingIds,
+    rehypeToc,
   ],
 });

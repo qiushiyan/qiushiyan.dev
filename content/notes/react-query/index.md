@@ -3,95 +3,14 @@ title: React Query Patterns
 slug: react-query-patterns
 date: '2024-10-13'
 category: Web Development
-headings:
-- title: Customizing the Defaults
-  slug: customizing-the-defaults
-  depth: 2
-- title: Validating Query Response
-  slug: validating-query-response
-  depth: 2
-- title: Pre-filling with `initialData`
-  slug: pre-filling-with-initialdata
-  depth: 2
-- title: Difference Between `initialData` and `placeholderData`
-  slug: difference-between-initialdata-and-placeholderdata
-  depth: 3
-- title: Conditional `initialData`
-  slug: conditional-initialdata
-  depth: 3
-- title: Seeding with Pushing or Pulling
-  slug: seeding-with-pushing-or-pulling
-  depth: 2
-- title: Prefetching
-  slug: prefetching
-  depth: 2
-- title: Separate Client and Server State
-  slug: separate-client-and-server-state
-  depth: 2
-- title: Data Transformations
-  slug: data-transformations
-  depth: 2
-- title: Error Handling
-  slug: error-handling
-  depth: 2
-- title: Reset Error Boundaries
-  slug: reset-error-boundaries
-  depth: 3
-- title: Suspense Queries
-  slug: suspense-queries
-  depth: 2
-- title: Mutations
-  slug: mutations
-  depth: 2
-- title: Mutation Callbacks
-  slug: mutation-callbacks
-  depth: 2
-- title: Invalidation After Mutation
-  slug: invalidation-after-mutation
-  depth: 2
-- title: Optimistic Updates
-  slug: optimistic-updates
-  depth: 2
-- title: Query and Mutation Cancellation
-  slug: query-and-mutation-cancellation
-  depth: 2
-- title: Typed Query Options
-  slug: typed-query-options
-  depth: 2
-- title: Parallel Queries
-  slug: parallel-queries
-  depth: 2
-- title: Pagination
-  slug: pagination
-  depth: 2
-- title: Infinite Queries
-  slug: infinite-queries
-  depth: 2
-- title: Offline Support with `networkMode`
-  slug: offline-support-with-networkmode
-  depth: 2
-- title: Offline Mutations
-  slug: offline-mutations
-  depth: 3
-- title: Persistence
-  slug: persistence
-  depth: 2
-- title: Using with SSR
-  slug: using-with-ssr
-  depth: 2
-- title: With Next.js
-  slug: with-next.js
-  depth: 3
-- title: With Remix
-  slug: with-remix
-  depth: 3
+description: "Notes on Customizing the Defaults, Validating Query Response, Pre-filling with initialData, and 18 more topics."
 ---
 
-## Customizing the Defaults {#customizing-the-defaults}
+## Customizing the Defaults
 
 - Global configuration in `new QueryClient()`
 
-``` tsx
+```tsx
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -103,7 +22,7 @@ const queryClient = new QueryClient({
 
 - Control a subset of queries with `setQueryDefaults`
 
-``` tsx
+```tsx
 // set options for a subset of queries via fuzzy matching on the query keys
 queryClient.setQueryDefaults(["todos", "detail"], { staleTime: 1000 });
 ```
@@ -116,10 +35,9 @@ Suppose we have the following keys
 
 - For a specific query, set the options directly in `useQuery`
 
-Additionally, all options in `useQuery` (except for `queryKey`) can have
-a default value, even the query function.
+Additionally, all options in `useQuery` (except for `queryKey`) can have a default value, even the query function.
 
-``` tsx
+```tsx
 queryClient.setQueryDefaults(["todos"], {
   staleTime: 5000,
   queryFn: ({ queryKey }) => fetchTodos(queryKey),
@@ -140,9 +58,9 @@ function useCompletedTodos() {
 }
 ```
 
-## Validating Query Response {#validating-query-response}
+## Validating Query Response
 
-``` tsx
+```tsx
 useQuery({
   queryKey: ['todos'],
   queryFn: () => {
@@ -160,14 +78,13 @@ The benefits of using `zod`:
 
 - Throws errors when data doesn’t match
 
-## Pre-filling with `initialData` {#pre-filling-with-initialdata}
+## Pre-filling with `initialData`
 
 We can use `initialData` to pre-fill the query cache in two ways:
 
-- pass results from server components to client components to save the
-  first fetch
+- pass results from server components to client components to save the first fetch
 
-``` tsx
+```tsx
 // server.tsx
 async function ServerComponent() {
   const data = await getData();
@@ -181,12 +98,9 @@ function ClientComponent({ data }) {
 }
 ```
 
-- when a query is a subset of another query (e.g., fetching the
-  completed todos is a subset of fetching all todos), we can use the
-  query data from the parent query to pre-fill the child query,
-  [source](https://tkdodo.eu/blog/practical-react-query#treat-the-query-key-like-a-dependency-array)
+- when a query is a subset of another query (e.g., fetching the completed todos is a subset of fetching all todos), we can use the query data from the parent query to pre-fill the child query,   [source](https://tkdodo.eu/blog/practical-react-query#treat-the-query-key-like-a-dependency-array)
 
-``` ts
+```ts
 export const useTodosQuery = (state: State) =>
   useQuery({
     queryKey: ["todos", state],
@@ -203,7 +117,7 @@ export const useTodosQuery = (state: State) =>
 
 Another example of pre-filling an id-based query
 
-``` ts
+```ts
 const result = useQuery({
   queryKey: ["todo", todoId],
   queryFn: () => fetch("/todos"),
@@ -214,31 +128,23 @@ const result = useQuery({
 });
 ```
 
-### Difference Between `initialData` and `placeholderData` {#difference-between-initialdata-and-placeholderdata}
+### Difference Between `initialData` and `placeholderData`
 
 [source](https://tkdodo.eu/blog/placeholder-and-initial-data-in-react-query#differences)
 
-`initialData` works on the cache level, while `placeholderData` works on
-the observer level.
+`initialData` works on the cache level, while `placeholderData` works on the observer level.
 
-- caches are identified by query keys, while observers are subscriptions
-  created by `useQuery` calls. Example settings that affect the cache
-  entry are `queryFn` and `gcTime`, while settings that affect the
-  observer are `select` and `refetchInterval`.
+- caches are identified by query keys, while observers are subscriptions created by `useQuery` calls. Example settings that affect the cache entry are `queryFn` and `gcTime`, while settings that affect the observer are `select` and `refetchInterval`.
 
-- `initialData` is persisted to the cache, while `placeholderData` never
-  is. I like to see it as “fake-it-till-you-make-it” data. It’s “not
-  real”.
+- `initialData` is persisted to the cache, while `placeholderData` never is. I like to see it as “fake-it-till-you-make-it” data. It’s “not real”.
 
-- refetch is triggered immediately regardless of `placeholderData`,
-  because it’s not “real”. But if you provide `initialData`, React Query
-  waits for `staleTime` before refetching.
+- refetch is triggered immediately regardless of `placeholderData`, because it’s not “real”. But if you provide `initialData`, React Query waits for `staleTime` before refetching.
 
-### Conditional `initialData` {#conditional-initialdata}
+### Conditional `initialData`
 
 Only set initial data if the available data was updated recently.
 
-``` tsx
+```tsx
 const result = useQuery({
   queryKey: ["todo", todoId],
   queryFn: () => fetch(`/todos/${todoId}`),
@@ -259,7 +165,7 @@ const result = useQuery({
 
 Only set initial data if it’s the first page
 
-``` tsx
+```tsx
 const [page, setPage] = React.useState(0);
 
 const { data } = useQuery({
@@ -270,16 +176,13 @@ const { data } = useQuery({
 });
 ```
 
-## Seeding with Pushing or Pulling {#seeding-with-pushing-or-pulling}
+## Seeding with Pushing or Pulling
 
-Setting `initialData` is a form of seeding, often used when we have a
-query that fetches a list of items as well as queries that fetch
-individual items. There are two common patterns:
+Setting `initialData` is a form of seeding, often used when we have a query that fetches a list of items as well as queries that fetch individual items. There are two common patterns:
 
-- **Pulling**: when `initialData` is needed for a single item, search
-  for it in the list; if it’s not found, fetch it from the server
+- **Pulling**: when `initialData` is needed for a single item, search for it in the list; if it’s not found, fetch it from the server
 
-``` tsx
+```tsx
 useQuery({
   queryKey: ["todos", "detail", id],
   queryFn: () => fetchTodo(id),
@@ -296,14 +199,11 @@ useQuery({
 });
 ```
 
-Pulling is the **recommended** approach because it seeds “just in time”.
-The only downside is that you need an extra `initialDataUpdatedAt` to
-make sure React Query respects the stale time.
+Pulling is the **recommended** approach because it seeds “just in time”. The only downside is that you need an extra `initialDataUpdatedAt` to make sure React Query respects the stale time.
 
-- **Pushing**: when the list query resolves, seed each entry into its
-  individual query with `queryClient.setQueryData()`
+- **Pushing**: when the list query resolves, seed each entry into its individual query with `queryClient.setQueryData()`
 
-``` tsx
+```tsx
 const useTodos = () => {
   const queryClient = useQueryClient();
   return useQuery({
@@ -320,21 +220,15 @@ const useTodos = () => {
 };
 ```
 
-With pushing, `staleTime` is automatically respected because the seed
-happens at the same time as the list fetch. But this might create
-unnecessary cache entries and the pushed data might be garbage collected
-too early.
+With pushing, `staleTime` is automatically respected because the seed happens at the same time as the list fetch. But this might create unnecessary cache entries and the pushed data might be garbage collected too early.
 
-## Prefetching {#prefetching}
+## Prefetching
 
 [source](https://tanstack.com/query/latest/docs/framework/react/guides/prefetching)
 
-Seeding is useful when you already have the exact data future queries
-need. With relational data, e.g. a feed and its comments, fetching the
-feed doesn’t return the comments, but we can prefetch the comments in
-parallel with the feed.
+Seeding is useful when you already have the exact data future queries need. With relational data, e.g. a feed and its comments, fetching the feed doesn’t return the comments, but we can prefetch the comments in parallel with the feed.
 
-``` tsx
+```tsx
 #| caption: Prefetching comments for an article
 function Article({ id }) {
   const { data: articleData, isPending } = useQuery({
@@ -376,11 +270,9 @@ function Comments({ id }) {
 }
 ```
 
-Another way is to prefetch inside the query function. This makes sense
-if comments are very likely to be needed every time an article is
-fetched. For this, we’ll use `queryClient.prefetchQuery`:
+Another way is to prefetch inside the query function. This makes sense if comments are very likely to be needed every time an article is fetched. For this, we’ll use `queryClient.prefetchQuery`:
 
-``` tsx
+```tsx
 const queryClient = useQueryClient();
 const { data: articleData, isPending } = useQuery({
   queryKey: ["article", id],
@@ -396,13 +288,9 @@ const { data: articleData, isPending } = useQuery({
 });
 ```
 
-If the primary query is a suspense query, don’t put the prefetch query
-inside the same component: that component is unmounted before the
-suspense query resolves, so the prefetch query only kicks off after the
-suspense query resolves. Instead, prefetch “one level up” in the parent
-component.
+If the primary query is a suspense query, don’t put the prefetch query inside the same component: that component is unmounted before the suspense query resolves, so the prefetch query only kicks off after the suspense query resolves. Instead, prefetch “one level up” in the parent component.
 
-``` tsx
+```tsx
 #| caption: Prefetch outside the suspense query
 function App() {
   // !mark(1:5)
@@ -436,18 +324,15 @@ function Articles() {
 }
 ```
 
-## Separate Client and Server State {#separate-client-and-server-state}
+## Separate Client and Server State
 
 [source](https://tkdodo.eu/blog/practical-react-query#keep-server-and-client-state-separate)
 
-Use a query to pre-fill some user inputs. If the input is not touched,
-keep the query running; if it is, stop the query and use the user input.
+Use a query to pre-fill some user inputs. If the input is not touched, keep the query running; if it is, stop the query and use the user input.
 
-In the following example, the input is bound to `value`, which is either
-the `draft` state or the query data. As soon as the user starts typing,
-the draft state takes precedence and `enabled` becomes `false`.
+In the following example, the input is bound to `value`, which is either the `draft` state or the query data. As soon as the user starts typing, the draft state takes precedence and `enabled` becomes `false`.
 
-``` tsx
+```tsx
 const useRandomValue = () => {
   const [draft, setDraft] = React.useState(undefined);
   const { data, ...queryInfo } = useQuery(
@@ -494,13 +379,11 @@ function Modal({ close }) {
 }
 ```
 
-## Data Transformations {#data-transformations}
+## Data Transformations
 
-You can use the `select` option to select a subset of the data that your
-component should subscribe to. This is useful for highly optimized data
-transformations or to avoid unnecessary re-renders.
+You can use the `select` option to select a subset of the data that your component should subscribe to. This is useful for highly optimized data transformations or to avoid unnecessary re-renders.
 
-``` tsx
+```tsx
 export const useTodosQuery = (select) =>
   useQuery({
     queryKey: ["todos"],
@@ -513,15 +396,11 @@ export const useTodo = (id) =>
   useTodosQuery((data) => data.find((todo) => todo.id === id));
 ```
 
-A component using the `useTodoCount` custom hook will only re-render if
-the length of the `todos` changes. It will not re-render if e.g. the
-name of a todo has changed.
+A component using the `useTodoCount` custom hook will only re-render if the length of the `todos` changes. It will not re-render if e.g. the name of a todo has changed.
 
-In contrast to transforming the data directly after `useTodo`, which
-runs during every re-render or when the query data changes, the `select`
-option is a more efficient way to transform data.
+In contrast to transforming the data directly after `useTodo`, which runs during every re-render or when the query data changes, the `select` option is a more efficient way to transform data.
 
-``` tsx
+```tsx
 #| caption: An alternative to the `select` option, that only re-renders if the accessed property is changed
 export const useTodosQuery = () => {
   const queryInfo = useQuery({
@@ -539,11 +418,11 @@ export const useTodosQuery = () => {
 }
 ```
 
-## Error Handling {#error-handling}
+## Error Handling
 
 - Use the `error` property returned from `useQuery`
 
-``` tsx
+```tsx
 const { isError } = useQuery({
     queryKey: ['todos'],
     queryFn: fetchTodos,
@@ -554,10 +433,9 @@ if (isError) {
 }
 ```
 
-- Use the `onError` callback (on the query itself or the global
-  `QueryCache` / `MutationCache`)
+- Use the `onError` callback (on the query itself or the global   `QueryCache` / `MutationCache`)
 
-``` tsx
+```tsx
 const useTodos = () =>
   useQuery({
     queryKey: ["todos"],
@@ -568,10 +446,9 @@ const useTodos = () =>
 
 - Use Error Boundaries
 
-Set `throwOnError` to `true` to throw an error when the query fails,
-which can be caught by an error boundary.
+Set `throwOnError` to `true` to throw an error when the query fails, which can be caught by an error boundary.
 
-``` tsx
+```tsx
 const todos = useQuery({
     queryKey: ['todos'],
     queryFn: fetchTodos,
@@ -584,11 +461,9 @@ const todos = useQuery({
 throwOnError: (error) => error.response?.status >= 500,
 ```
 
-For more granular control over error handling, pass a function to
-`throwOnError`. The error is only thrown when the function returns
-`true`:
+For more granular control over error handling, pass a function to `throwOnError`. The error is only thrown when the function returns `true`:
 
-``` tsx
+```tsx
 useQuery({
   queryKey: ["todos"],
   throwOnError: (error, query) => {
@@ -612,10 +487,9 @@ const queryClient = new QueryClient({
 
 ------------------------------------------------------------------------
 
-**Pattern**: handle refetch errors globally with toast messages and
-handle initial load errors with error boundaries
+**Pattern**: handle refetch errors globally with toast messages and handle initial load errors with error boundaries
 
-``` tsx
+```tsx
 #| caption: Throw error if error happens in the initial load, otherwise show a toast message
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -639,14 +513,13 @@ const queryClient = new QueryClient({
 })
 ```
 
-### Reset Error Boundaries {#reset-error-boundaries}
+### Reset Error Boundaries
 
-Query errors can be reset with the `QueryErrorResetBoundary` component
-or with the `useQueryErrorResetBoundary` hook.
+Query errors can be reset with the `QueryErrorResetBoundary` component or with the `useQueryErrorResetBoundary` hook.
 
 The component resets any query errors within its boundaries:
 
-``` tsx
+```tsx
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
 import { ErrorBoundary } from "react-error-boundary";
 
@@ -669,16 +542,13 @@ const App = () => (
 );
 ```
 
-## Suspense Queries {#suspense-queries}
+## Suspense Queries
 
-- there is no `enabled` option for `useSuspenseQuery`, because multiple
-  suspense queries run sequentially so the dependency is expressed by
-  the order of the queries
+- there is no `enabled` option for `useSuspenseQuery`, because multiple suspense queries run sequentially so the dependency is expressed by the order of the queries
 
-- there is no `placeholderData` for suspense queries, but you can
-  simulate the same pagination example with the `startTransition` hook.
+- there is no `placeholderData` for suspense queries, but you can simulate the same pagination example with the `startTransition` hook.
 
-``` tsx
+```tsx
 function App() {
   <Suspense fallback={<div>loading...</div>}>
     <Todos />
@@ -724,20 +594,15 @@ function Todos() {
 }
 ```
 
-## Mutations {#mutations}
+## Mutations
 
-- `useMutation` is imperative, while `useQuery` is declarative. You need
-  to call the returned `mutate` function yourself to trigger the
-  mutation.
+- `useMutation` is imperative, while `useQuery` is declarative. You need to call the returned `mutate` function yourself to trigger the mutation.
 
-- `mutationKey` is not required for `useMutation` and has nothing to do
-  with query keys. Setting it to the same value as a query key does not
-  revalidate that query; use `queryClient.invalidateQueries` instead.
+- `mutationKey` is not required for `useMutation` and has nothing to do with query keys. Setting it to the same value as a query key does not revalidate that query; use `queryClient.invalidateQueries` instead.
 
-- When you need to share the state of a mutation across components, set
-  `mutationKey` and use `useMutationState` to access the state.
+- When you need to share the state of a mutation across components, set   `mutationKey` and use `useMutationState` to access the state.
 
-``` tsx
+```tsx
 function App() {
   const mutation = useMutation({
     mutationKey: ["todos"],
@@ -781,27 +646,19 @@ const data = useMutationState(
 const latest = data[data.length - 1]
 ```
 
-## Mutation Callbacks {#mutation-callbacks}
+## Mutation Callbacks
 
 [source](https://tkdodo.eu/blog/mastering-mutations-in-react-query#some-callbacks-might-not-fire)
 
-Callbacks such as `onSuccess`, `onError` and `onSettled` can be set on
-`useMutation` as well as on `mutate` itself. The callbacks on
-`useMutation` fire before those on `mutate`, and the callbacks on
-`mutate` might not fire at all if the component unmounts before the
-mutation finishes.
+Callbacks such as `onSuccess`, `onError` and `onSettled` can be set on `useMutation` as well as on `mutate` itself. The callbacks on `useMutation` fire before those on `mutate`, and the callbacks on `mutate` might not fire at all if the component unmounts before the mutation finishes.
 
-Rules of thumb for separating concerns between callbacks in
-`useMutation` and `mutate`:
+Rules of thumb for separating concerns between callbacks in `useMutation` and `mutate`:
 
-- Do absolutely necessary logic (such as query invalidation) in
-  `useMutation` callbacks
+- Do absolutely necessary logic (such as query invalidation) in   `useMutation` callbacks
 
-- Do UI-related things like redirects or showing toast notifications in
-  mutate callbacks. If the user navigated away from the current screen
-  before the mutation finished, those will purposefully not fire.
+- Do UI-related things like redirects or showing toast notifications in mutate callbacks. If the user navigated away from the current screen before the mutation finished, those will purposefully not fire.
 
-``` tsx
+```tsx
 const useUpdateTodo = () =>
   useMutation({
     mutationFn: updateTodo,
@@ -824,12 +681,11 @@ updateTodo.mutate(
 );
 ```
 
-## Invalidation After Mutation {#invalidation-after-mutation}
+## Invalidation After Mutation
 
-The simplest form of invalidation is to invalidate a single query after
-a mutation.
+The simplest form of invalidation is to invalidate a single query after a mutation.
 
-``` ts
+```ts
 useMutation({
   mutationFn: updateTodo,
   // !mark(1:1)
@@ -841,11 +697,9 @@ useMutation({
 });
 ```
 
-To make things more declarative, we can set a global `onSuccess`
-callback on `MutationCache` to search for a `meta` property in the
-finished mutation and invalidate any query that matches it.
+To make things more declarative, we can set a global `onSuccess` callback on `MutationCache` to search for a `meta` property in the finished mutation and invalidate any query that matches it.
 
-``` tsx
+```tsx
 import { matchQuery } from "@tanstack/react-query";
 
 const queryClient = new QueryClient({
@@ -873,7 +727,7 @@ useMutation({
 });
 ```
 
-``` tsx
+```tsx
 declare module "@tanstack/react-query" {
   interface Register {
     mutationMeta: {
@@ -883,17 +737,15 @@ declare module "@tanstack/react-query" {
 }
 ```
 
-## Optimistic Updates {#optimistic-updates}
+## Optimistic Updates
 
 [source](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates)
 
 Optimistic updates can be implemented in two ways:
 
-- after `mutationFn` is called, display `variables` (the input supplied
-  to `mutationFn`) from `useMutation` or `useMutationState`. This
-  manipulates the UI directly
+- after `mutationFn` is called, display `variables` (the input supplied to `mutationFn`) from `useMutation` or `useMutationState`. This manipulates the UI directly
 
-``` tsx
+```tsx
 const addTodoMutation = useMutation({
   mutationFn: (newTodo: string) => axios.post('/api/data', { text: newTodo }),
   // make sure to _return_ the Promise from the query invalidation
@@ -914,30 +766,15 @@ return <ul>
 </ul>
 ```
 
-Because we are awaiting `invalidateQueries`, `isPending` will only be
-`false` when the invalidation is finished. So when the opacity item is
-removed, we will see the most up-to-date data.
+Because we are awaiting `invalidateQueries`, `isPending` will only be `false` when the invalidation is finished. So when the opacity item is removed, we will see the most up-to-date data.
 
-This approach can be problematic if you click on multiple checkboxes in
-a row, because there is going to be a gap between the
-`invalidateQueries` calls. For example, if the second todo we clicked
-was originally checked, it is now unchecked. If the first invalidation
-finishes now, it will set the second todo back to checked, because
-that’s the server state at that point. It fixes itself after the last
-mutation succeeds and the queries are invalidated, but it’s not a great
-experience for the user.
+This approach can be problematic if you click on multiple checkboxes in a row, because there is going to be a gap between the `invalidateQueries` calls. For example, if the second todo we clicked was originally checked, it is now unchecked. If the first invalidation finishes now, it will set the second todo back to checked, because that’s the server state at that point. It fixes itself after the last mutation succeeds and the queries are invalidated, but it’s not a great experience for the user.
 
-The root of this problem is that we don’t change the cache until the
-mutation finishes. We can fix this by updating the cache as soon as the
-mutation is called and reverting it if the mutation fails.
+The root of this problem is that we don’t change the cache until the mutation finishes. We can fix this by updating the cache as soon as the mutation is called and reverting it if the mutation fails.
 
-- Second method: use the `onMutate` callback to manipulate the cache.
-  The gist is that we call `setQueryData` with the new data and, if the
-  mutation fails, revert the cache to its previous state. The value
-  returned by `onMutate` can be accessed via the `context` argument in
-  `onError` and `onSettled`.
+- Second method: use the `onMutate` callback to manipulate the cache. The gist is that we call `setQueryData` with the new data and, if the mutation fails, revert the cache to its previous state. The value returned by `onMutate` can be accessed via the `context` argument in   `onError` and `onSettled`.
 
-``` tsx
+```tsx
 const queryClient = useQueryClient();
 
 useMutation({
@@ -974,7 +811,7 @@ useMutation({
 
 You can also return a function from `onMutate` to serve as a rollback:
 
-``` tsx
+```tsx
 useMutation({
   onMutate: () => {
     // ... do the optimistic update
@@ -991,18 +828,13 @@ useMutation({
 });
 ```
 
-## Query and Mutation Cancellation {#query-and-mutation-cancellation}
+## Query and Mutation Cancellation
 
-Queries can be canceled manually with
-`queryClient.cancelQueries({queryKey})`.
+Queries can be canceled manually with `queryClient.cancelQueries({queryKey})`.
 
-Alternatively, each `queryFn` is given a `signal` parameter, which comes
-from an `AbortController` that React Query creates under the hood, so
-queries can be cancelled if your `queryFn` understands that signal. For
-example, when making queries based on a search input, it helps to cancel
-all previous queries except the latest one.
+Alternatively, each `queryFn` is given a `signal` parameter, which comes from an `AbortController` that React Query creates under the hood, so queries can be cancelled if your `queryFn` understands that signal. For example, when making queries based on a search input, it helps to cancel all previous queries except the latest one.
 
-``` ts
+```ts
 useQuery({
   queryKey: ["todos", search],
   queryFn: async ({ signal }) => {
@@ -1013,18 +845,13 @@ useQuery({
 });
 ```
 
-Cancellation **does not** work when working with Suspense hooks:
-`useSuspenseQuery`, `useSuspenseQueries` and `useSuspenseInfiniteQuery`.
+Cancellation **does not** work when working with Suspense hooks: `useSuspenseQuery`, `useSuspenseQueries` and `useSuspenseInfiniteQuery`.
 
-## Typed Query Options {#typed-query-options}
+## Typed Query Options
 
-While the `useQuery` generic is automatically typed by `queryFn`,
-methods such as `queryClient.getQueryData({ queryKey })` do not have
-access to the query function type. To solve this, we can co-locate the
-`queryKey` and `queryFn` using the `queryOptions` helper and use it in
-both `useQuery` and `getQueryData`.
+While the `useQuery` generic is automatically typed by `queryFn`, methods such as `queryClient.getQueryData({ queryKey })` do not have access to the query function type. To solve this, we can co-locate the `queryKey` and `queryFn` using the `queryOptions` helper and use it in both `useQuery` and `getQueryData`.
 
-``` tsx
+```tsx
 import { queryOptions } from "@tanstack/react-query";
 
 const fetchGroups = (): Promise<Group[]> =>
@@ -1042,12 +869,11 @@ const data = queryClient.getQueryData(groupOptions().queryKey);
 //     ^? const data: Group[] | undefined
 ```
 
-## Parallel Queries {#parallel-queries}
+## Parallel Queries
 
-Multiple `useQuery` observers are already running in parallel by
-default.
+Multiple `useQuery` observers are already running in parallel by default.
 
-``` tsx
+```tsx
 #| caption: two queries running in parallel
 useQuery({
   queryKey: ['todos'],
@@ -1060,11 +886,9 @@ useQuery({
 })
 ```
 
-But there are cases where the queries are dynamic and can’t be laid out
-statically. In such cases, we can use `useQueries` to dynamically
-generate multiple query options objects:
+But there are cases where the queries are dynamic and can’t be laid out statically. In such cases, we can use `useQueries` to dynamically generate multiple query options objects:
 
-``` tsx
+```tsx
 function App({ users }) {
   const userQueries = useQueries({
     queries: users.map((user) => {
@@ -1077,22 +901,17 @@ function App({ users }) {
 }
 ```
 
-The return value of `useQueries` is an array of individual `useQuery`
-results, and you can process the array however you want.
+The return value of `useQueries` is an array of individual `useQuery` results, and you can process the array however you want.
 
-``` tsx
+```tsx
 const areAnyPending = userQueries.some((query) => query.status === "pending");
 ```
 
-If `queries` in `useQueries` is an empty array, it won’t do anything.
-This is useful to implement dependent queries similar to the `enabled`
-option.
+If `queries` in `useQueries` is an empty array, it won’t do anything. This is useful to implement dependent queries similar to the `enabled` option.
 
-In the following example, we fetch a list of repos and then fetch the
-issues for each repo. We use `useQueries` to dynamically generate the
-issue queries.
+In the following example, we fetch a list of repos and then fetch the issues for each repo. We use `useQueries` to dynamically generate the issue queries.
 
-``` tsx
+```tsx
 function useRepos() {
   return useQuery({
     queryKey: ['repos'],
@@ -1146,12 +965,9 @@ function App() {
 }
 ```
 
-An alternative to dynamic `useQueries` is creating a separate component
-for each item and using `useQuery` inside it. The downside is that it’s
-hard to derive values from all the queries, e.g. the total number of
-issues. With `useQueries`, we can just loop through the queries array.
+An alternative to dynamic `useQueries` is creating a separate component for each item and using `useQuery` inside it. The downside is that it’s hard to derive values from all the queries, e.g. the total number of issues. With `useQueries`, we can just loop through the queries array.
 
-``` ts
+```ts
 const repos = useRepos();
 const issues = useIssues(repos.data);
 
@@ -1160,10 +976,9 @@ const totalIssues = issues
   .reduce((a, b) => a + b, 0);
 ```
 
-`useQueries` provides a `combine` argument for this use case: whatever
-`combine` returns becomes the result of the `useQueries` hook.
+`useQueries` provides a `combine` argument for this use case: whatever `combine` returns becomes the result of the `useQueries` hook.
 
-``` tsx
+```tsx
 function useIssues(repos) {
   return useQueries({
     queries:
@@ -1189,11 +1004,9 @@ function useIssues(repos) {
 const { issues, totalIssues } = useIssues(repos.data);
 ```
 
-`combine` is useful even when you don’t need to derive an aggregation.
-You can simply use it to reshape the return values so it fits your
-component’s needs.
+`combine` is useful even when you don’t need to derive an aggregation. You can simply use it to reshape the return values so it fits your component’s needs.
 
-``` tsx
+```tsx
 function useRepoAndIssues({ name }) {
   return useQueries({
     queries: [
@@ -1223,18 +1036,15 @@ function useRepoAndIssues({ name }) {
 const { repo, issues, isPending, isError } = useRepoAndIssues({ name });
 ```
 
-## Pagination {#pagination}
+## Pagination
 
-- use `placeholderData: keepPreviousData` to prevent loading spinners
-  when the page changes
+- use `placeholderData: keepPreviousData` to prevent loading spinners when the page changes
 
-- use `isPlaceholderData` to provide loading feedback and disable
-  pagination buttons
+- use `isPlaceholderData` to provide loading feedback and disable pagination buttons
 
-- set up a `useEffect` to prefetch the data for the next page whenever
-  the page changes
+- set up a `useEffect` to prefetch the data for the next page whenever the page changes
 
-``` tsx
+```tsx
 function useRepos(sort, page) {
   const queryClient = useQueryClient();
 
@@ -1291,11 +1101,11 @@ function RepoList({ sort, page, setPage }) {
 }
 ```
 
-## Infinite Queries {#infinite-queries}
+## Infinite Queries
 
 `getProjects` is a mock API that returns an object
 
-``` ts
+```ts
 // nextId and previousId are cursors to fetch the next and previous page
 {
   data, nextId, previousId;
@@ -1304,7 +1114,7 @@ function RepoList({ sort, page, setPage }) {
 
 Example:
 
-``` tsx
+```tsx
 import { useEffect } from "react";
 import { useProjects } from "lib/features/project/queries";
 
@@ -1369,11 +1179,9 @@ export default function Infinite() {
 }
 ```
 
-- Infinite queries are about changing a cursor and passing it to the
-  fetch function. `useInfiniteQuery` returns `data` as a 2D array of all
-  pages
+- Infinite queries are about changing a cursor and passing it to the fetch function. `useInfiniteQuery` returns `data` as a 2D array of all pages
 
-``` ts
+```ts
 [
   [1, 2, 3], // data for page 1
   [4, 5, 6], // data for page 2
@@ -1381,24 +1189,15 @@ export default function Infinite() {
 ];
 ```
 
-- set `initialPageParam` to give the fetcher a starting point, and use
-  `getNextPageParam` to provide the next cursor. How you get the next
-  cursor varies, but `getNextPageParam` has access to all the current
-  data.
+- set `initialPageParam` to give the fetcher a starting point, and use   `getNextPageParam` to provide the next cursor. How you get the next cursor varies, but `getNextPageParam` has access to all the current data.
 
-- `fetchNextPage` triggers the fetcher with the next cursor. When to
-  call `fetchNextPage` is up to you, e.g., using an intersection
-  observer
+- `fetchNextPage` triggers the fetcher with the next cursor. When to call `fetchNextPage` is up to you, e.g., using an intersection observer
 
-- if `getNextPageParam` returns undefined or null, `hasNextPage` is set
-  to false and you can conditionally hide the trigger
+- if `getNextPageParam` returns undefined or null, `hasNextPage` is set to false and you can conditionally hide the trigger
 
-- infinite queries can be bidirectional (e.g. chat messages);
-  `getPreviousPageParam` can be used to fetch the previous page. If the
-  API doesn’t return a cursor, e.g., it’s built for pagination, we can
-  create the cursor ourselves
+- infinite queries can be bidirectional (e.g. chat messages);   `getPreviousPageParam` can be used to fetch the previous page. If the API doesn’t return a cursor, e.g., it’s built for pagination, we can create the cursor ourselves
 
-``` tsx
+```tsx
 return useInfiniteQuery({
   queryKey: ['projects'],
   queryFn: fetchProjects,
@@ -1420,20 +1219,15 @@ return useInfiniteQuery({
 })
 ```
 
-- we use a single query key for all pages, so all pages are treated as a
-  single cache entry and revalidated together. This can become a
-  problem:
+- we use a single query key for all pages, so all pages are treated as a single cache entry and revalidated together. This can become a problem:
 
   - the cache entry can become very large
 
-  - when the query becomes stale and needs to be refetched, each group
-    is fetched **sequentially**, starting from the first one. This is
-    the only way to ensure we have the most up-to-date data for all
-    pages.
+  - when the query becomes stale and needs to be refetched, each group is fetched **sequentially**, starting from the first one. This is the only way to ensure we have the most up-to-date data for all pages.
 
 Set `maxPages` to limit the number of pages that are kept in the cache.
 
-``` ts
+```ts
 useInfiniteQuery({
   queryKey: ["projects"],
   queryFn: fetchProjects,
@@ -1446,18 +1240,13 @@ useInfiniteQuery({
 });
 ```
 
-## Offline Support with `networkMode` {#offline-support-with-networkmode}
+## Offline Support with `networkMode`
 
-Both `useQuery` and `useMutation` have a `networkMode` option with three
-values:
+Both `useQuery` and `useMutation` have a `networkMode` option with three values:
 
-- `networkMode = 'online'`: the **default** mode. Queries and mutations
-  rely on the network. If we go offline, they go into the paused state
-  automatically. A related note: use `isPending` rather than `isLoading`
-  to show a loading spinner, because `isLoading=false` when the query is
-  paused.
+- `networkMode = 'online'`: the **default** mode. Queries and mutations rely on the network. If we go offline, they go into the paused state automatically. A related note: use `isPending` rather than `isLoading` to show a loading spinner, because `isLoading=false` when the query is paused.
 
-``` tsx
+```tsx
 const { status, fetchStatus } = useProjects()
 // isLoading is derived from status and fetchStatus
 const isLoading = status === 'pending' || fetchStatus === 'fetching'
@@ -1468,10 +1257,9 @@ if (isLoading) {
 }
 ```
 
-- `networkMode = 'always'`: this mode means that your queries and
-  mutations don’t need network access.
+- `networkMode = 'always'`: this mode means that your queries and mutations don’t need network access.
 
-  ``` ts
+  ```ts
   useQuery({
     queryKey: ["todos"],
     queryFn: () => Promise.resolve([{ id: 1, text: "Do Laundry" }]),
@@ -1481,39 +1269,25 @@ if (isLoading) {
 
   - Queries will never be paused because you have no network connection.
 
-  - Retries will also not pause - your Query will go to error state if
-    it fails.
+  - Retries will also not pause - your Query will go to error state if it fails.
 
-  - `refetchOnReconnect` defaults to `false` in this mode, because
-    reconnecting to the network is not a good indicator anymore that
-    stale queries should be refetched. You can still turn it on if you
-    want.
+  - `refetchOnReconnect` defaults to `false` in this mode, because reconnecting to the network is not a good indicator anymore that stale queries should be refetched. You can still turn it on if you want.
 
-- `networkMode = 'offlineFirst'`: the first request will always be made
-  (possibly without network connection), and if that fails, retries will
-  be paused. This mode is useful if you’re using an additional caching
-  layer like the browser cache on top of React Query. For example, the
-  GitHub API sets the browser cache as
+- `networkMode = 'offlineFirst'`: the first request will always be made (possibly without network connection), and if that fails, retries will be paused. This mode is useful if you’re using an additional caching layer like the browser cache on top of React Query. For example, the GitHub API sets the browser cache as
 
 <!-- -->
 
     cache-control: public, max-age=60, s-maxage=60
 
-which means that for the next 60 seconds, if you request that resource
-again, the response will come from the browser cache.
+which means that for the next 60 seconds, if you request that resource again, the response will come from the browser cache.
 
-In this case, we want React Query to run even when we are offline,
-because chances are the browser cache has the data we need. If there’s a
-cache miss, you’ll likely get a network error, after which React Query
-pauses the retries and puts your query into the paused state. It’s the
-best of both worlds.
+In this case, we want React Query to run even when we are offline, because chances are the browser cache has the data we need. If there’s a cache miss, you’ll likely get a network error, after which React Query pauses the retries and puts your query into the paused state. It’s the best of both worlds.
 
-### Offline Mutations {#offline-mutations}
+### Offline Mutations
 
-Everything about `networkMode` applies to mutations as well. Note that
-we often invalidate the cache in the `onSettled` callback of a mutation.
+Everything about `networkMode` applies to mutations as well. Note that we often invalidate the cache in the `onSettled` callback of a mutation.
 
-``` tsx
+```tsx
 useMutation({
   onSettled: () => {
     queryClient.invalidateQueries({ queryKey: ["todos"] });
@@ -1521,18 +1295,11 @@ useMutation({
 });
 ```
 
-When we go offline in the middle of a mutation, the mutation is paused,
-and `onSettled` will be invoked after we go back online and the mutation
-finishes. In contrast, `onMutate` fires before the mutation function so
-that our optimistic updates in there can be seen regardless of the
-network status.
+When we go offline in the middle of a mutation, the mutation is paused, and `onSettled` will be invoked after we go back online and the mutation finishes. In contrast, `onMutate` fires before the mutation function so that our optimistic updates in there can be seen regardless of the network status.
 
-One problem is that if multiple paused mutations resume after we go back
-online, we run multiple invalidations, which might cause the UI to
-update multiple times. To avoid this, we can check the number of ongoing
-mutations and only invalidate the cache if it’s the last one.
+One problem is that if multiple paused mutations resume after we go back online, we run multiple invalidations, which might cause the UI to update multiple times. To avoid this, we can check the number of ongoing mutations and only invalidate the cache if it’s the last one.
 
-``` tsx
+```tsx
 {
   onSettled;
   () => {
@@ -1543,9 +1310,9 @@ mutations and only invalidate the cache if it’s the last one.
 }
 ```
 
-## Persistence {#persistence}
+## Persistence
 
-``` tsx
+```tsx
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import {
   defaultShouldDehydrateMutation,
@@ -1618,21 +1385,15 @@ useQuery({
 
 Notes for the code above:
 
-- `defaultShouldDehydrateQuery` is a helper function that only persists
-  successful queries and respects React Query’s other default persist
-  logic; `defaultShouldDehydrateMutation` does the same for mutations
+- `defaultShouldDehydrateQuery` is a helper function that only persists successful queries and respects React Query’s other default persist logic; `defaultShouldDehydrateMutation` does the same for mutations
 
-- set `gcTime` equal to or greater than `maxAge` to avoid queries being
-  garbage collected and removed from the storage too early
+- set `gcTime` equal to or greater than `maxAge` to avoid queries being garbage collected and removed from the storage too early
 
-- mutations and their inputs can be saved to storage as well. We also
-  set the default mutation function for the mutation key, so when
-  restoring mutations by key, React Query doesn’t need to look up the
-  mutation function
+- mutations and their inputs can be saved to storage as well. We also set the default mutation function for the mutation key, so when restoring mutations by key, React Query doesn’t need to look up the mutation function
 
 As an experimental feature, we can now set `persist` per query
 
-``` tsx
+```tsx
 import { experimental_createPersister } from "@tanstack/react-query-persist-client";
 
 useQuery({
@@ -1648,7 +1409,7 @@ useQuery({
 
 The default options for the persister are
 
-``` ts
+```ts
 {
   prefix = 'tanstack-query',
   maxAge = 1000 * 60 * 60 * 24,
@@ -1657,14 +1418,13 @@ The default options for the persister are
 }
 ```
 
-## Using with SSR {#using-with-ssr}
+## Using with SSR
 
 https://tanstack.com/query/latest/docs/framework/react/guides/ssr
 
-An example of RSC streaming and prefetching data on the server (don’t
-await the prefetch)
+An example of RSC streaming and prefetching data on the server (don’t await the prefetch)
 
-``` tsx
+```tsx
 export default async function Home() {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -1703,4 +1463,4 @@ function Todos() {
 
 ### With Next.js {#with-next.js}
 
-### With Remix {#with-remix}
+### With Remix

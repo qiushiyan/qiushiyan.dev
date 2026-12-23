@@ -15,9 +15,6 @@
     "cf:upload": "wrangler versions upload",
     "cf-typegen": "wrangler types",
     "spellcheck": "node scripts/spell-check.mjs",
-    "format:posts": "python3 quarto-contents/scripts/process_post.py",
-    "format:quarto": "Rscript scripts/format_quarto.r",
-    "quarto": "quarto render quarto-contents",
     "db:migrate:local": "wrangler d1 migrations apply personal-website --local",
     "db:migrate:prod": "wrangler d1 migrations apply personal-website --remote"
   },

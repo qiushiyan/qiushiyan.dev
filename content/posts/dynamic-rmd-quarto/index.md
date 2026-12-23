@@ -6,29 +6,11 @@ description: |
   Automate report generation in Quarto with parameterized documents.
 tags:
 - Quarto
-components:
-- iframe
-headings:
-- title: Using the `knitr` Engine
-  slug: using-the-knitr-engine
-  depth: 2
-- title: A Note on `knitr::knit_expand`
-  slug: a-note-on-knitrknit_expand
-  depth: 3
-- title: Without `knitr`
-  slug: without-knitr
-  depth: 2
 ---
 
-A common scenario in my day-to-day data analysis is that I have many
-objects, typically data frames, and for each of them I want to create a
-new section in my Quarto/R Markdown document with its summary
-statistics. The operations are usually the same; only the data is
-different. The manual way is to copy and paste the same chunk of code
-for generating the summaries and change only the variable name. For
-instance:
+A common scenario in my day-to-day data analysis is that I have many objects, typically data frames, and for each of them I want to create a new section in my Quarto/R Markdown document with its summary statistics. The operations are usually the same; only the data is different. The manual way is to copy and paste the same chunk of code for generating the summaries and change only the variable name. For instance:
 
-```` default
+````markdown
 
 ## Section for Data A
 
@@ -51,31 +33,17 @@ summary_fn(data_b)
 ...
 ````
 
-This becomes a pain when there are many objects and I have to change the
-names one by one. This post shows how to automate this task with
-`knit_child` from the `knitr` rendering engine.
+This becomes a pain when there are many objects and I have to change the names one by one. This post shows how to automate this task with `knit_child` from the `knitr` rendering engine.
 
-## Using the `knitr` Engine {#using-the-knitr-engine}
+## Using the `knitr` Engine
 
-The `knitr` engine has built-in support for dynamic, parameterized
-documents. For R Markdown, you can pass data to the document using the
-`params` argument in `rmarkdown::render()` (learn more at
-<https://bookdown.org/yihui/rmarkdown/parameterized-reports.html>). This
-is intended for rendering one big parameterized `.Rmd` document.
+The `knitr` engine has built-in support for dynamic, parameterized documents. For R Markdown, you can pass data to the document using the `params` argument in `rmarkdown::render()` (learn more at <https://bookdown.org/yihui/rmarkdown/parameterized-reports.html>). This is intended for rendering one big parameterized `.Rmd` document.
 
-To insert sub-contents into either `.qmd` or `.Rmd` files,
-`knitr::knit_child` is the function you need. Similar to `params` in
-`rmarkdown::render`, you can pass an environment object to
-`knitr::knit_child` using the `envir` argument. `knit_child` returns a
-character string that can be embedded directly into a document, so it’s
-used together with the chunk option `output = 'asis'` (Quarto) or
-`results = 'asis'` (R Markdown).
+To insert sub-contents into either `.qmd` or `.Rmd` files, `knitr::knit_child` is the function you need. Similar to `params` in `rmarkdown::render`, you can pass an environment object to `knitr::knit_child` using the `envir` argument. `knit_child` returns a character string that can be embedded directly into a document, so it’s used together with the chunk option `output = 'asis'` (Quarto) or `results = 'asis'` (R Markdown).
 
-`knit_child` accepts either an inline string `text` or a file path
-`file`. Below we use the inline string to generate a summary of the
-`iris` data frame.
+`knit_child` accepts either an inline string `text` or a file path `file`. Below we use the inline string to generate a summary of the `iris` data frame.
 
-```` markdown
+````markdown
 ```{r}
 # chunk option output = 'asis'
 res <- knitr::knit_child(text = c(
@@ -87,7 +55,7 @@ cat(res, sep = "\n")
 ```
 ````
 
-``` r
+```r
 summary(data)
 # !collapse(1:7)
 #>   Sepal.Length   Sepal.Width    Petal.Length   Petal.Width        Species  
@@ -99,17 +67,11 @@ summary(data)
 #>  Max.   :7.90   Max.   :4.40   Max.   :6.90   Max.   :2.5
 ```
 
-Putting it all together, we can divide the job into a main document
-`main.Rmd` and a template document `_template.Rmd`. In the main
-document, we collect all the data, loop through them and insert them
-into the template document using `knitr::knit_child`. Then we can use
-the `asis` output option to include the template document in the main
-document.
+Putting it all together, we can divide the job into a main document `main.Rmd` and a template document `_template.Rmd`. In the main document, we collect all the data, loop through them and insert them into the template document using `knitr::knit_child`. Then we can use the `asis` output option to include the template document in the main document.
 
 <div class="column-margin">
 
-This will also work for Quarto documents as long as we are using the
-knitr engine.
+This will also work for Quarto documents as long as we are using the knitr engine.
 
 </div>
 
@@ -121,7 +83,7 @@ The example main and template documents are shown below:
 
 In `main.Rmd`
 
-```` markdown
+````markdown
 ---
 title: "Dynamic contents in R Markdown and Quarto with `knit_child()`"
 toc: true
@@ -170,7 +132,7 @@ purrr::iwalk(all_data, render_child)
 
 In `_template.Rmd`
 
-```` markdown
+````markdown
 ## Dataset `r i`
 
 Dataset `r i` has `r nrow(data)` rows.
@@ -195,16 +157,9 @@ plot(data)
 
 </div>
 
-I’ve defined a wrapper function `render_child()` that uses
-`knit_child()` under the hood. The key is that you can pass arbitrary
-values using the `envir` argument: pass whatever the template document
-needs as a named list and convert it into an environment object with
-`rlang::env()`.
+I’ve defined a wrapper function `render_child()` that uses `knit_child()` under the hood. The key is that you can pass arbitrary values using the `envir` argument: pass whatever the template document needs as a named list and convert it into an environment object with `rlang::env()`.
 
-When you run the main document, it generates a list of random data
-frames, generates a child document for each using the template document,
-and inserts the results back into the main document. The result is shown
-below:
+When you run the main document, it generates a list of random data frames, generates a child document for each using the template document, and inserts the results back into the main document. The result is shown below:
 
 <div class="column-body-outset">
 
@@ -213,14 +168,11 @@ below:
 
 </div>
 
-### A Note on `knitr::knit_expand` {#a-note-on-knitrknit_expand}
+### A Note on `knitr::knit_expand`
 
-[R Markdown
-Cookbook](https://bookdown.org/yihui/rmarkdown-cookbook/knit-expand.html)
-also introduces `knitr::knit_expand()`, which inserts contents into a
-template. For example:
+[R Markdown Cookbook](https://bookdown.org/yihui/rmarkdown-cookbook/knit-expand.html) also introduces `knitr::knit_expand()`, which inserts contents into a template. For example:
 
-``` r
+```r
 knitr::knit_expand(
     text = "The value of `a` is {{a}}",
     a = 1
@@ -228,11 +180,9 @@ knitr::knit_expand(
 #> [1] "The value of `a` is 1"
 ```
 
-Since you can also pass a `file` argument to `knit_expand`, I was
-tempted to use this function with `knit_child` when I started writing
-this post. For example:
+Since you can also pass a `file` argument to `knit_expand`, I was tempted to use this function with `knit_child` when I started writing this post. For example:
 
-``` r
+```r
 res <- knitr::knit_expand(
     file = "template.Rmd",
     data = iris[1:5, ]
@@ -241,7 +191,7 @@ res <- knitr::knit_expand(
 
 Then you can access `iris` in the template document like so:
 
-```` default
+````markdown
 ---
 title: template document
 ---
@@ -251,14 +201,9 @@ title: template document
 ```
 ````
 
-But this will not work. `knitr::knit_expand` simply finds all the
-placeholders marked by `{ }`, interpolates them and then passes the text
-to the knitting functions. This works fine if you only need to insert
-simple primitives, such as strings and numbers, but not if you want to
-pass data.frames or other complex objects. The knitting functions will
-then see a code chunk like this:
+But this will not work. `knitr::knit_expand` simply finds all the placeholders marked by `{ }`, interpolates them and then passes the text to the knitting functions. This works fine if you only need to insert simple primitives, such as strings and numbers, but not if you want to pass data.frames or other complex objects. The knitting functions will then see a code chunk like this:
 
-```` default
+````markdown
 ```{r}
 c(5.1, 4.9, 4.7, 4.6, 5)
 c(3.5, 3, 3.2, 3.1, 3.6)
@@ -270,12 +215,6 @@ c(1, 1, 1, 1, 1)
 
 which is not valid R syntax.
 
-## Without `knitr` {#without-knitr}
+## Without `knitr`
 
-If you are using Quarto with an engine other than `knitr`, I found no
-construct similar to `knitr::knit_child`. Although Quarto offers a
-native [variables](https://quarto.org/docs/authoring/variables.html)
-mechanism for reading values from configuration files, it’s intended for
-static data that should be shared across multiple documents. It also has
-the same problem as `knitr::knit_expand`: you are limited to the data
-structures YAML supports.
+If you are using Quarto with an engine other than `knitr`, I found no construct similar to `knitr::knit_child`. Although Quarto offers a native [variables](https://quarto.org/docs/authoring/variables.html) mechanism for reading values from configuration files, it’s intended for static data that should be shared across multiple documents. It also has the same problem as `knitr::knit_expand`: you are limited to the data structures YAML supports.

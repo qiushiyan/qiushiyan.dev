@@ -6,41 +6,13 @@ description: |
   Python 3.10 added the _py`match case`_ statement for structural pattern matching. This article reviews the syntax and shows some practical examples.
 tags:
 - Python
-headings:
-- title: Introduction
-  slug: introduction
-  depth: 2
-- title: Pattern Matching as a Replacement for `switch` Statements
-  slug: pattern-matching-as-a-replacement-for-switch-statements
-  depth: 2
-- title: Match Against Dictionaries and Lists
-  slug: match-against-dictionaries-and-lists
-  depth: 2
-- title: Add Conditions
-  slug: add-conditions
-  depth: 2
-- title: Matching Against Constants
-  slug: matching-against-constants
-  depth: 2
 ---
 
-## Introduction {#introduction}
+## Introduction
 
-[Structural Pattern Matching](https://www.python.org/dev/peps/pep-0634/)
-is a new feature introduced in Python
-[3.10](https://docs.python.org/3/whatsnew/3.10.html), and perhaps the
-most intriguing one. It takes an object to inspect (following
-*py`match`*) and multiple patterns to match against (following one or
-more *py`case`*). If there is a match, a pattern-specific code block
-runs. The basic syntax is:
+[Structural Pattern Matching](https://www.python.org/dev/peps/pep-0634/) is a new feature introduced in Python [3.10](https://docs.python.org/3/whatsnew/3.10.html), and perhaps the most intriguing one. It takes an object to inspect (following *py`match`*) and multiple patterns to match against (following one or more *py`case`*). If there is a match, a pattern-specific code block runs. The basic syntax is:
 
-<!-- ```{r, include = FALSE}
-ymisc::set_knitr_options()
-library(reticulate)
-Sys.setenv(RETICULATE_PYTHON = "/opt/homebrew/Cellar/python@3.10/3.10.5/bin/python3")
-``` -->
-
-``` python
+```python
 error_code = 403
 match error_code:
     case 400:
@@ -55,28 +27,21 @@ match error_code:
 #> Unauthorized
 ```
 
-Here, we check case by case whether `error_code` equals a value; if it’s
-not one of `400`, `403` or `500`, `_` acts as a catch-all wildcard.
-Also, pattern matching stops when it hits a match, so each `case` should
-be independent.
+Here, we check case by case whether `error_code` equals a value; if it’s not one of `400`, `403` or `500`, `_` acts as a catch-all wildcard. Also, pattern matching stops when it hits a match, so each `case` should be independent.
 
-To run the examples in this article, make sure you are using Python 3.10
-or higher.
+To run the examples in this article, make sure you are using Python 3.10 or higher.
 
-``` python
+```python
 import sys
 sys.version
 #> '3.10.14 (main, Mar 19 2024, 21:46:16) [Clang 15.0.0 (clang-1500.3.9.4)]'
 ```
 
-## Pattern Matching as a Replacement for `switch` Statements {#pattern-matching-as-a-replacement-for-switch-statements}
+## Pattern Matching as a Replacement for `switch` Statements
 
-The most obvious use of pattern matching is implementing the
-`switch ... case` statements found in many other programming languages,
-as a replacement for multiple if-else statements. Imagine we are
-building a game with a `move` function for controlling figure movement:
+The most obvious use of pattern matching is implementing the `switch ... case` statements found in many other programming languages, as a replacement for multiple if-else statements. Imagine we are building a game with a `move` function for controlling figure movement:
 
-``` python
+```python
 def move(self, direction):
     match direction:
         case "up":
@@ -89,31 +54,22 @@ def move(self, direction):
             self.move_right()
 ```
 
-## Match Against Dictionaries and Lists {#match-against-dictionaries-and-lists}
+## Match Against Dictionaries and Lists
 
-The real power of pattern matching resides in destructuring data
-structures like lists and dictionaries.
+The real power of pattern matching resides in destructuring data structures like lists and dictionaries.
 
-``` python
+```python
 match {"first_name": "Jane", "last_name": "Doe", "middle_name": ""}:
     case {"first_name": first_name , "last_name": last_name}:
         print(first_name, last_name)
 #> Jane Doe
 ```
 
-In the example above, the pattern says the object should contain the
-keys “first_name” and “last_name”; if it matches, their values are
-captured into the variables `first_name` and `last_name`. Note that for
-a dictionary, structural pattern matching matches the structure instead
-of the exact content: the pattern matches as long as “first_name” and
-“last_name” are among the object’s keys, and any unmentioned keys, like
-“middle_name”, are ignored.
+In the example above, the pattern says the object should contain the keys “first_name” and “last_name”; if it matches, their values are captured into the variables `first_name` and `last_name`. Note that for a dictionary, structural pattern matching matches the structure instead of the exact content: the pattern matches as long as “first_name” and “last_name” are among the object’s keys, and any unmentioned keys, like “middle_name”, are ignored.
 
-For a more advanced example, suppose we are working with the [SpaceX
-API](https://docs.spacexdata.com/) to retrieve launch data. An
-individual launch record looks like this:
+For a more advanced example, suppose we are working with the [SpaceX API](https://docs.spacexdata.com/) to retrieve launch data. An individual launch record looks like this:
 
-``` json
+```json
 {
         "flight_number": 1,
         "mission_name": "FalconSat",
@@ -131,7 +87,7 @@ individual launch record looks like this:
 
 We only want the fields `mission_name`, `rocket_name` and `details`:
 
-``` python
+```python
 import requests
 import json
 import pprint
@@ -146,7 +102,7 @@ for launch in data:
 print(json.dumps(out, indent = 2))
 ```
 
-``` json
+```json
 [
   {
     "mission_name": "FalconSat",
@@ -166,12 +122,11 @@ print(json.dumps(out, indent = 2))
 ]
 ```
 
-Here, we not only match the top-level keys `mission_name` and `details`,
-but also use a nested pattern to extract the rocket name.
+Here, we not only match the top-level keys `mission_name` and `details`, but also use a nested pattern to extract the rocket name.
 
 You can also match on a list.
 
-``` python
+```python
 match [1, 2, 3]:
     case [1, 2]:
         print("match 1")
@@ -189,21 +144,11 @@ match [1, 2, 3]:
 #> [1, 2]
 ```
 
-I mentioned that pattern matching on a dict does not require us to
-declare all fields explicitly. Lists are different: we have to declare
-all elements, which is why match 1 fails. Match 2 attempts to use the
-`*` syntax to capture all values after 2 into a list called `rest`. This
-helps when the list is very large and it’s impossible to exhaust all
-elements, or when we simply don’t care about some elements. However, the
-second pattern does not specify the correct order, as 2 is not the first
-element in the matching object. Match 3 captures all elements but the
-last into `other`, and assigns the last element to `last`.
+I mentioned that pattern matching on a dict does not require us to declare all fields explicitly. Lists are different: we have to declare all elements, which is why match 1 fails. Match 2 attempts to use the `*` syntax to capture all values after 2 into a list called `rest`. This helps when the list is very large and it’s impossible to exhaust all elements, or when we simply don’t care about some elements. However, the second pattern does not specify the correct order, as 2 is not the first element in the matching object. Match 3 captures all elements but the last into `other`, and assigns the last element to `last`.
 
-It’s also possible to express `or` logic with `|` in a case statement.
-For example, we may add a `case 401 | 403 | 404: "Not allowed"`
-statement to our first example. Here is another example from the PEP:
+It’s also possible to express `or` logic with `|` in a case statement. For example, we may add a `case 401 | 403 | 404: "Not allowed"` statement to our first example. Here is another example from the PEP:
 
-``` python
+```python
 match command.split():
     ... # Other cases
     case ["north"] | ["go", "north"]:
@@ -214,18 +159,17 @@ match command.split():
 
 Literal patterns can also be captured using the `as` keyword:
 
-``` python
+```python
 match command.split():
     case ["go", ("north" | "south" | "east" | "west") as direction]:
         current_room = current_room.neighbor(direction)
 ```
 
-## Add Conditions {#add-conditions}
+## Add Conditions
 
-Pattern matching allows if conditions the same way as list
-comprehensions: we can append an *py`if ... else`* clause like so:
+Pattern matching allows if conditions the same way as list comprehensions: we can append an *py`if ... else`* clause like so:
 
-``` python
+```python
 all_directions = ["up", "down"]
 
 match commad.split():
@@ -235,10 +179,9 @@ match commad.split():
         print("direction not supported")
 ```
 
-For conditions that check whether an object is of a data type, we can
-directly use the class creator function:
+For conditions that check whether an object is of a data type, we can directly use the class creator function:
 
-``` python
+```python
 def sum_list(numbers):
     match numbers:
         case []:
@@ -254,11 +197,9 @@ sum_list([1, "2", 3])
 #> Can only sum lists of numbers
 ```
 
-Here *py`int(first) | float(first)`* checks whether the first element is
-an integer or float. The next example uses a `dataclass`-based pattern
-along with its attributes:
+Here *py`int(first) | float(first)`* checks whether the first element is an integer or float. The next example uses a `dataclass`-based pattern along with its attributes:
 
-``` python
+```python
 from dataclasses import dataclass
 
 @dataclass
@@ -274,16 +215,13 @@ match p:
 #> 1
 ```
 
-In general, any class can be used for validation. This is also called a
-**class pattern**.
+In general, any class can be used for validation. This is also called a **class pattern**.
 
-## Matching Against Constants {#matching-against-constants}
+## Matching Against Constants
 
-Be careful when matching constants, since it’s common to store a
-constant in a variable and then use it in `case`. The following code
-will not work:
+Be careful when matching constants, since it’s common to store a constant in a variable and then use it in `case`. The following code will not work:
 
-``` python
+```python
 direction = "up"
 
 match "down":
@@ -294,17 +232,11 @@ match "down":
         print("no match")
 ```
 
-We are trying to match the value “up”, but Python interprets it as a
-capture pattern that stores whatever the match object is into the
-variable `direction`, so we are effectively overriding `direction`
-(recall the list matching example) and the first case always matches.
-Python rejects this with the error message
-`SyntaxError: name capture 'direction' makes remaining patterns unreachable`.
+We are trying to match the value “up”, but Python interprets it as a capture pattern that stores whatever the match object is into the variable `direction`, so we are effectively overriding `direction` (recall the list matching example) and the first case always matches. Python rejects this with the error message `SyntaxError: name capture 'direction' makes remaining patterns unreachable`.
 
-Instead of matching literal values, we can use an enum type for constant
-matching:
+Instead of matching literal values, we can use an enum type for constant matching:
 
-``` python
+```python
 import enum
 class Direction(str, enum.Enum):
     up = "up"

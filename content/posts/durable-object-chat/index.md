@@ -6,41 +6,15 @@ description: |
   Building a real-time chat application with Cloudflare Durable Objects.
 tags:
 - Cloudflare
-components:
-- code-switcher
-- iframe
-headings:
-- title: WebSockets Basics
-  slug: websockets-basics
-  depth: 2
-- title: WebSockets Server on Durable Objects
-  slug: websockets-durable-objects
-  depth: 2
-- title: WebSockets Hibernation
-  slug: websockets-hibernation
-  depth: 2
-- title: Displaying Previous Messages
-  slug: displaying-previous-messages
-  depth: 2
 ---
 
-In my previous post, [Introduction to Durable
-Objects](https://qiushiyan.dev/posts/intro-durable-object), I covered
-the basics of using the `storage` API to persist state in Cloudflare
-Workers. In this post, we’ll explore another key Durable Objects API:
-the [WebSocket
-API](https://developers.cloudflare.com/durable-objects/api/websockets/),
-which makes it easy to build real-time, collaborative applications.
+In my previous post, [Introduction to Durable Objects](https://qiushiyan.dev/posts/intro-durable-object), I covered the basics of using the `storage` API to persist state in Cloudflare Workers. In this post, we’ll explore another key Durable Objects API: the [WebSocket API](https://developers.cloudflare.com/durable-objects/api/websockets/), which makes it easy to build real-time, collaborative applications.
 
-## WebSockets Basics {#websockets-basics}
+## WebSockets Basics
 
-Let’s first recap the general idea of WebSockets outside of Cloudflare.
-WebSockets are a standard protocol that maintains bidirectional,
-long-lasting connections between clients and servers. A server can send
-and receive messages from a client and vice versa. A simple WebSocket
-server in Node.js looks like this:
+Let’s first recap the general idea of WebSockets outside of Cloudflare. WebSockets are a standard protocol that maintains bidirectional, long-lasting connections between clients and servers. A server can send and receive messages from a client and vice versa. A simple WebSocket server in Node.js looks like this:
 
-``` js
+```js
 #| filename: server.js
 const http = require('http');
 
@@ -107,19 +81,13 @@ function encodeMessage(message) {
 server.listen(8080, () => {});
 ```
 
-Note that we need to do a bit of housekeeping when establishing the
-WebSocket connection (highlighted in the code). We verify the request
-headers and respond with the appropriate headers. The implementation
-details aren’t crucial here, but this health check is necessary for
-WebSocket connections and will be needed in the Workers runtime as well.
+Note that we need to do a bit of housekeeping when establishing the WebSocket connection (highlighted in the code). We verify the request headers and respond with the appropriate headers. The implementation details aren’t crucial here, but this health check is necessary for WebSocket connections and will be needed in the Workers runtime as well.
 
-Once the connection is established, we can send messages to the client
-using `socket.write()`, and react to incoming messages using the
-`socket.on('data')` callback.
+Once the connection is established, we can send messages to the client using `socket.write()`, and react to incoming messages using the `socket.on('data')` callback.
 
 A client can connect to the server using the `WebSocket` constructor:
 
-``` js
+```js
 #| filename: client.js
 const socket = new WebSocket('ws://localhost:8080');
 socket.onmessage = (event) => {
@@ -131,12 +99,9 @@ socket.onopen = () => {
 };
 ```
 
-WebSockets enable real-time multiplayer apps because the server can send
-messages to all connected clients through the long-lived connection. In
-our chat app, we want to broadcast a message from one client to all
-other connected users. This takes only a couple of lines on the server:
+WebSockets enable real-time multiplayer apps because the server can send messages to all connected clients through the long-lived connection. In our chat app, we want to broadcast a message from one client to all other connected users. This takes only a couple of lines on the server:
 
-``` js
+```js
 #| filename: server.js
 
 // !mark(1:1)
@@ -167,31 +132,20 @@ server.on('upgrade', (req, socket, head) => {
 });
 ```
 
-The key here is that we keep track of all connections in an array. When
-a message arrives, we loop through the array and send the message to
-each connected client.
+The key here is that we keep track of all connections in an array. When a message arrives, we loop through the array and send the message to each connected client.
 
 ## WebSockets Server on Durable Objects {#websockets-durable-objects}
 
-While the Edge Platform on which Durable Objects run offers a subset of
-Node.js APIs, the process is quite similar. We use DO instances to model
-a chat room or a game match. Workers send requests to the DO instance
-(the server), which then broadcasts messages to all other connected
-clients.
+While the Edge Platform on which Durable Objects run offers a subset of Node.js APIs, the process is quite similar. We use DO instances to model a chat room or a game match. Workers send requests to the DO instance (the server), which then broadcasts messages to all other connected clients.
 
-Let’s migrate the Node.js example to the Edge using Durable Objects and
-Workers. Our goal is to build a chat app with multiple rooms. Users can
-send messages that are broadcast to all other users in the same room,
-with messages persisted and isolated at the room level. Browse the
-finished version [here](https://durable-object-chat.qiushiyan.dev/) and
-the code on [GitHub](https://github.com/qiushiyan/durable-object-chat).
+Let’s migrate the Node.js example to the Edge using Durable Objects and Workers. Our goal is to build a chat app with multiple rooms. Users can send messages that are broadcast to all other users in the same room, with messages persisted and isolated at the room level. Browse the finished version [here](https://durable-object-chat.qiushiyan.dev/) and the code on [GitHub](https://github.com/qiushiyan/durable-object-chat).
 
 ![screenshot of the finished chat
 app](https://github.com/qiushiyan/durable-object-chat/blob/main/image.png?raw=true)
 
 Let’s begin by scaffolding an empty worker project using Hono:
 
-``` bash
+```bash
 pnpm create cloudflare --framework=hono
 ```
 
@@ -199,7 +153,7 @@ Update or create the following files in the `src` directory:
 
 <code-switcher>
 
-``` ts
+```ts
 #| filename: src/index.ts
 import { Hono } from "hono";
 
@@ -222,7 +176,7 @@ app.get("/rooms/:name/ws", async (c) => {
 export * from "./room"
 ```
 
-``` ts
+```ts
 #| filename: src/room.ts
 import { DurableObject } from "cloudflare:workers";
 
@@ -261,7 +215,7 @@ export class Room extends DurableObject<Env> {
 }
 ```
 
-``` toml
+```toml
 #| filename: wrangler.toml
 name = "chat-api"
 compatibility_date = "2024-09-11"
@@ -284,77 +238,48 @@ Let’s break this down:
 
 #### Derive DO from Route
 
-*js`app.get("/rooms/:name/ws", handler)`* defines a handler that will be
-called when a GET request is sent to `/rooms/<name>/ws`, where `<name>`
-is a dynamic route parameter. We derive the DO instance ID from the name
-and pass on the request.
+*js`app.get("/rooms/:name/ws", handler)`* defines a handler that will be called when a GET request is sent to `/rooms/<name>/ws`, where `<name>` is a dynamic route parameter. We derive the DO instance ID from the name and pass on the request.
 
 #### Accept Connection
 
 `WebSocketPair()` returns an object containing two sockets:
 
-``` ts
+```ts
 {
     0: socket,
     1: socket,
 }
 ```
 
-where the first is the client socket and second the server socket. We
-can then call `this.ctx.acceptWebSocket(server)` to upgrade the
-connection and return the client socket in the response. This is
-equivalent to returning the convoluted response header in the Node.js
-example.
+where the first is the client socket and second the server socket. We can then call `this.ctx.acceptWebSocket(server)` to upgrade the connection and return the client socket in the response. This is equivalent to returning the convoluted response header in the Node.js example.
 
-Note that `WebSocketPair` is a Cloudflare Workers runtime-only API and
-is not available in standard Node.js.
+Note that `WebSocketPair` is a Cloudflare Workers runtime-only API and is not available in standard Node.js.
 
 #### Handle Message Events
 
-`webSocketMessage` and `webSocketClose` are conventional methods for
-handling message events, and are invoked automatically when a message
-from the client is received or the client disconnects.
+`webSocketMessage` and `webSocketClose` are conventional methods for handling message events, and are invoked automatically when a message from the client is received or the client disconnects.
 
 </my-steps>
 
-## WebSockets Hibernation {#websockets-hibernation}
+## WebSockets Hibernation
 
-Despite some syntax differences, what we’ve built so far is essentially
-the same as the Node.js example. However, we should consider an
-optimization known as **WebSocket Hibernation**.
+Despite some syntax differences, what we’ve built so far is essentially the same as the Node.js example. However, we should consider an optimization known as **WebSocket Hibernation**.
 
-According to the
-[docs](https://developers.cloudflare.com/durable-objects/api/websockets/),
-this is a feature that allows a DO to be removed from memory (it
-“hibernates”) when it’s inactive (e.g. not in the process of executing
-`webSocketMessage()`) while keeping its WebSockets connected. This
-reduces duration charges that would otherwise be incurred during periods
-of inactivity.
+According to the [docs](https://developers.cloudflare.com/durable-objects/api/websockets/), this is a feature that allows a DO to be removed from memory (it “hibernates”) when it’s inactive (e.g. not in the process of executing `webSocketMessage()`) while keeping its WebSockets connected. This reduces duration charges that would otherwise be incurred during periods of inactivity.
 
-Even better, `ctx.acceptWebSocket()` already sets up hibernation for us.
-If you establish a connection this way, the DO instance will be
-automatically put into hibernation when it’s inactive.
+Even better, `ctx.acceptWebSocket()` already sets up hibernation for us. If you establish a connection this way, the DO instance will be automatically put into hibernation when it’s inactive.
 
-It seems we can move forward without any extra work to accommodate
-hibernation. Let’s continue with the session handling logic. Here’s how
-a user joins a chat room and sends a message:
+It seems we can move forward without any extra work to accommodate hibernation. Let’s continue with the session handling logic. Here’s how a user joins a chat room and sends a message:
 
-1.  The user enters a room and requests a WebSocket connection to our
-    server via `new WebSocket()`.
+1.  The user enters a room and requests a WebSocket connection to our server via `new WebSocket()`.
 
-2.  When the connection is established, we request that the user
-    immediately send us a message of type `"join"` with their username,
-    which is used to identify the user in the chat room. After the
-    server finishes processing the join event, it broadcasts to all
-    other users in the room that a new user has joined.
+2.  When the connection is established, we request that the user immediately send us a message of type `"join"` with their username, which is used to identify the user in the chat room. After the server finishes processing the join event, it broadcasts to all other users in the room that a new user has joined.
 
 3.  The user can now broadcast messages to other users in the room.
 
-Based on these requirements, we need to store all live connections. We
-can model this with a `Map`, where the key is the established socket and
-the value is an object containing the registered username.
+Based on these requirements, we need to store all live connections. We can model this with a `Map`, where the key is the established socket and the value is an object containing the registered username.
 
-``` ts
+```ts
 type Session = {
   name?: string;
 };
@@ -422,10 +347,9 @@ export class Room extends DurableObject<Env> {
 
 <div class="column-margin">
 
-We assume that incoming messages are JSON strings with a specific
-structure. For joining events, the structure is:
+We assume that incoming messages are JSON strings with a specific structure. For joining events, the structure is:
 
-``` json
+```json
 {
   "type": "join",
   "name": "username",
@@ -435,7 +359,7 @@ structure. For joining events, the structure is:
 
 For chat events:
 
-``` json
+```json
 {
   "type": "message",
   "message": "hello",
@@ -445,32 +369,19 @@ For chat events:
 
 </div>
 
-The code is becoming a bit lengthy, but the core logic is simply
-mutating `this.sessions` in reaction to user join and leave events. When
-a chat message is received, we loop through `this.sessions` and send it
-to other clients.
+The code is becoming a bit lengthy, but the core logic is simply mutating `this.sessions` in reaction to user join and leave events. When a chat message is received, we loop through `this.sessions` and send it to other clients.
 
-However, there’s one caveat: any instance properties are reset when the
-instance wakes up from hibernation. This means that `this.sessions`
-becomes an empty map and we lose track of all usernames. We also can’t
-use the storage API to store usernames, as they need to be tied to their
-respective sockets, which are not serializable. Luckily, other APIs can
-help us restore the state:
+However, there’s one caveat: any instance properties are reset when the instance wakes up from hibernation. This means that `this.sessions` becomes an empty map and we lose track of all usernames. We also can’t use the storage API to store usernames, as they need to be tied to their respective sockets, which are not serializable. Luckily, other APIs can help us restore the state:
 
-- `ws.serializeAttachment(value)` keeps an arbitrary value in memory to
-  survive hibernation.
+- `ws.serializeAttachment(value)` keeps an arbitrary value in memory to survive hibernation.
 
 - `ws.deserializeAttachment()` retrieves the last serialized value.
 
-- `this.ctx.getWebSockets()` returns all WebSocket connections. This is
-  not affected by hibernation and will always return the latest list of
-  server sockets.
+- `this.ctx.getWebSockets()` returns all WebSocket connections. This is not affected by hibernation and will always return the latest list of server sockets.
 
-With these tools, we can serialize the session data in advance and
-prepare for hibernation by always reconstructing `this.sessions` in the
-constructor.
+With these tools, we can serialize the session data in advance and prepare for hibernation by always reconstructing `this.sessions` in the constructor.
 
-``` ts
+```ts
 
 constructor(ctx: DurableObjectState, env: Env) {
     // ...
@@ -513,36 +424,26 @@ async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
 }
 ```
 
-The first time the DO is created, nothing is different in the
-constructor because we haven’t serialized anything yet. But when a user
-joins the chat, we put the updated session data in memory to survive
-hibernation. When the DO wakes up, the constructor is called and
-populates all sessions with the latest data.
+The first time the DO is created, nothing is different in the constructor because we haven’t serialized anything yet. But when a user joins the chat, we put the updated session data in memory to survive hibernation. When the DO wakes up, the constructor is called and populates all sessions with the latest data.
 
-## Displaying Previous Messages {#displaying-previous-messages}
+## Displaying Previous Messages
 
-A final requirement is that when a user connects, they should see all
-previous messages in the room. The messages could be stored in an
-external database accessed via a RESTful API, but since we are already
-using Durable Objects, we can simply use the `storage` API.
+A final requirement is that when a user connects, they should see all previous messages in the room. The messages could be stored in an external database accessed via a RESTful API, but since we are already using Durable Objects, we can simply use the `storage` API.
 
-One gotcha is that we only want to display historical messages once the
-user has registered a username. For this, we add another field to
-`Session` called `blockedMessages`.
+One gotcha is that we only want to display historical messages once the user has registered a username. For this, we add another field to `Session` called `blockedMessages`.
 
-``` ts
+```ts
 type Session = {
   name?: string;
   blockedMessages: string[];
 };
 ```
 
-Think of `blockedMessages` as a queue that is populated upon connection
-and dequeued when the user registers.
+Think of `blockedMessages` as a queue that is populated upon connection and dequeued when the user registers.
 
 Let’s refactor the relevant handlers:
 
-``` ts
+```ts
 constructor(ctx: DurableObjectState, env: Env) {
     // ...
 
@@ -625,13 +526,8 @@ async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer) {
 
 <div class="column-margin">
 
-You may also want to set up an [alarm
-handler](https://developers.cloudflare.com/durable-objects/api/alarms/)
-to clean up historical messages periodically.
+You may also want to set up an [alarm handler](https://developers.cloudflare.com/durable-objects/api/alarms/) to clean up historical messages periodically.
 
 </div>
 
-This wraps up our chat application. The complete code is available on
-[GitHub](https://github.com/qiushiyan/durable-object-chat/blob/main/api/src/room.ts)
-with two additional features: a rate limiter and enhanced message types.
-A demo is available at https://durable-object-chat.qiushiyan.dev/.
+This wraps up our chat application. The complete code is available on [GitHub](https://github.com/qiushiyan/durable-object-chat/blob/main/api/src/room.ts) with two additional features: a rate limiter and enhanced message types. A demo is available at https://durable-object-chat.qiushiyan.dev/.

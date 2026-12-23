@@ -22,7 +22,7 @@ The agent's first idea was to improve the instructions. I asked if we could dele
 
 So now there is one command to start a review, and the review skill shows it. The agent picks a name for the review, like `review-r1`, and uses the same name to get the result:
 
-``` bash
+```bash
 envoy run review-r1 --with codex \
   --prompt-file brief.md
 envoy collect review-r1
@@ -107,7 +107,7 @@ They are noisy, though. In 60 of my sessions, only about 2% of the text was the 
 
 You don't need it to begin. Pick one thing you've given your agents, and try this:
 
-``` md
+```md
 Look through my recent sessions in ~/.claude/projects that used <tool>. They are JSONL files and mostly tool output, so write a small script to pull out what you need.
 
 Find where agents had to work around something, guess, or do a step twice, and where I had to correct them or ask again. Count how often each one happened and show me a short example.

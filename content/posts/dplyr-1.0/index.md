@@ -5,65 +5,13 @@ description: |
   A quick summary of new features coming in dplyr 1.0, e.g. `across()`, row-wise operations and context-dependent expressions
 tags:
 - R
-headings:
-- title: Column-wise Workflows
-  slug: column-wise-workflows
-  depth: 2
-- title: Row-wise Workflows
-  slug: row-wise-workflows
-  depth: 2
-- title: List Columns
-  slug: list-columns
-  depth: 3
-- title: Simulation
-  slug: simulation
-  depth: 3
-- title: Group-wise Models
-  slug: group-wise-models
-  depth: 2
-- title: New `summarize` Features
-  slug: new-summarize-features
-  depth: 2
-- title: Multiple Rows and Columns
-  slug: multiple-rows-and-columns
-  depth: 3
-- title: Non-summary Context
-  slug: non-summary-context
-  depth: 3
-- title: Move Columns
-  slug: move-columns
-  depth: 2
-- title: Row Mutations
-  slug: row-mutations
-  depth: 2
-- title: Context Dependent Expressions
-  slug: context-dependent-expressions
-  depth: 2
-- title: Superseded Functions
-  slug: superseded-functions
-  depth: 2
-- title: Other Changes
-  slug: other-changes
-  depth: 2
-- title: Recipes
-  slug: recipes
-  depth: 2
-- title: Replace Missing Values in Multiple Columns
-  slug: replace-missing-values-in-multiple-columnes
-  depth: 3
-- title: Rolling Regression
-  slug: rolling-regression
-  depth: 3
 ---
 
-<my-callout> This article has been updated to keep up with dplyr 1.1.
-</my-callout>
+<my-callout> This article has been updated to keep up with dplyr 1.1. </my-callout>
 
-The code examples use the penguins dataset modified by [Allison
-Horst](https://github.com/allisonhorst/penguins) as an alternative to
-`iris`.
+The code examples use the penguins dataset modified by [Allison Horst](https://github.com/allisonhorst/penguins) as an alternative to `iris`.
 
-``` r
+```r
 library(dplyr)
 # !collapse(1:8)
 #> 
@@ -80,7 +28,7 @@ packageVersion("dplyr")
 #> [1] '1.1.2'
 ```
 
-``` r
+```r
 penguins <- palmerpenguins::penguins
 penguins
 # !collapse(1:15) collapsed
@@ -101,7 +49,7 @@ penguins
 #> # ℹ 2 more variables: sex <fct>, year <int>
 ```
 
-``` r
+```r
 penguins %>%
   ggplot(aes(bill_length_mm, bill_depth_mm, color = species, shape = species)) +
   geom_point()
@@ -112,16 +60,11 @@ penguins %>%
 
 ![](index_files/figure-commonmark/unnamed-chunk-4-1.png)
 
-## Column-wise Workflows {#column-wise-workflows}
+## Column-wise Workflows
 
-The new `across()` function supersedes the `_at`, `_if` and `_all`
-variants. The first argument, `.cols`, selects the columns you want to
-operate on. It uses tidy selection (like `select()`) so you can pick
-variables by position, name, and type. The second argument, `.fns`, is a
-function or list of functions to apply to each column. This can also be
-a purrr-style formula:
+The new `across()` function supersedes the `_at`, `_if` and `_all` variants. The first argument, `.cols`, selects the columns you want to operate on. It uses tidy selection (like `select()`) so you can pick variables by position, name, and type. The second argument, `.fns`, is a function or list of functions to apply to each column. This can also be a purrr-style formula:
 
-``` r
+```r
 penguins_grouped <- penguins %>% group_by(species)
 
 penguins_grouped %>%
@@ -137,10 +80,9 @@ penguins_grouped %>%
 #> 3 Gentoo              47.5          15.0   124
 ```
 
-For conditional selection (previously the `_if` variants), wrap the
-predicate function in `where`.
+For conditional selection (previously the `_if` variants), wrap the predicate function in `where`.
 
-``` r
+```r
 # double all numeric columns
 penguins %>%
   mutate(across(where(is.numeric), ~ .x * 2))
@@ -167,10 +109,9 @@ penguins %>%
 #> # A tibble: 1 × 0
 ```
 
-Apply multiple functions with a list, and use the `.names` argument to
-control column names.
+Apply multiple functions with a list, and use the `.names` argument to control column names.
 
-``` r
+```r
 penguins_grouped %>%
   summarize(across(matches("mm"),
     list(
@@ -190,12 +131,11 @@ penguins_grouped %>%
 #> #   max_flipper_length_mm <int>
 ```
 
-## Row-wise Workflows {#row-wise-workflows}
+## Row-wise Workflows
 
-Row-wise operations require a special type of grouping where each group
-consists of a single row. You create this with `rowwise()`.
+Row-wise operations require a special type of grouping where each group consists of a single row. You create this with `rowwise()`.
 
-``` r
+```r
 df <- tibble(
   student_id = 1:4,
   test1 = 10:13,
@@ -215,14 +155,11 @@ df %>% rowwise()
 #> 4          4    13    23    33    43
 ```
 
-`rowwise` doesn’t need any additional arguments unless you have
-variables that identify the rows, like `student_id` here. This can be
-helpful when you want to keep a row identifier.
+`rowwise` doesn’t need any additional arguments unless you have variables that identify the rows, like `student_id` here. This can be helpful when you want to keep a row identifier.
 
-Like `group_by`, `rowwise` doesn’t really do anything itself; it just
-changes how the other verbs work.
+Like `group_by`, `rowwise` doesn’t really do anything itself; it just changes how the other verbs work.
 
-``` r
+```r
 df %>% mutate(avg = mean(c(test1, test2, test3, test4)))
 # !collapse(1:8)
 #> # A tibble: 4 × 6
@@ -247,13 +184,9 @@ df %>%
 #> 4          4    13    23    33    43    28
 ```
 
-`rowwise` takes each row, feeds it into a function, and returns a tibble
-with the same number of rows. This essentially parallelizes a function
-over the rows in the data frame. In this case, the `mean()` function is
-vectorized. But if a function is already vectorized, then `rowwise` is
-not needed.
+`rowwise` takes each row, feeds it into a function, and returns a tibble with the same number of rows. This essentially parallelizes a function over the rows in the data frame. In this case, the `mean()` function is vectorized. But if a function is already vectorized, then `rowwise` is not needed.
 
-``` r
+```r
 df %>% mutate(s = test1 + test2 + test3)
 # !collapse(1:8)
 #> # A tibble: 4 × 6
@@ -278,10 +211,9 @@ df %>%
 #> 4          4    13    23    33    43    69
 ```
 
-Another family of summary functions has “parallel” extensions where you
-can provide multiple variables in the arguments:
+Another family of summary functions has “parallel” extensions where you can provide multiple variables in the arguments:
 
-``` r
+```r
 df %>%
   mutate(
     min = pmin(test1, test2, test3, test4),
@@ -298,16 +230,11 @@ df %>%
 #> 4          4    13    23    33    43    13    43 13-23-33-43
 ```
 
-Where these functions exist, they’ll usually be faster than `rowwise`.
-The advantage of `rowwise` is that it works with any function, not just
-those that are already vectorized.
+Where these functions exist, they’ll usually be faster than `rowwise`. The advantage of `rowwise` is that it works with any function, not just those that are already vectorized.
 
-However, even when there are other ways, an advantage of `rowwise` is
-that it’s paired with `c_across()`, which works like `c()` but uses the
-same tidyselect syntax as `across()`. That makes it easy to operate on
-multiple variables:
+However, even when there are other ways, an advantage of `rowwise` is that it’s paired with `c_across()`, which works like `c()` but uses the same tidyselect syntax as `across()`. That makes it easy to operate on multiple variables:
 
-``` r
+```r
 df %>%
   rowwise() %>%
   mutate(
@@ -325,10 +252,9 @@ df %>%
 #> 4          4    13    23    33    43    13    43
 ```
 
-Plus, a rowwise df naturally keeps exactly the same rows after
-`summarize()`, just like `mutate`:
+Plus, a rowwise df naturally keeps exactly the same rows after `summarize()`, just like `mutate`:
 
-``` r
+```r
 df %>%
   rowwise() %>%
   summarize(across(starts_with("test"), ~ .x, .names = "{col}_same"))
@@ -342,14 +268,11 @@ df %>%
 #> 4         13         23         33         43
 ```
 
-### List Columns {#list-columns}
+### List Columns
 
-Because lists can contain anything, you can use list-columns to keep
-related objects together, regardless of what type of thing they are.
-List-columns give you a convenient storage mechanism and `rowwise` gives
-you a convenient computation mechanism.
+Because lists can contain anything, you can use list-columns to keep related objects together, regardless of what type of thing they are. List-columns give you a convenient storage mechanism and `rowwise` gives you a convenient computation mechanism.
 
-``` r
+```r
 df <- tibble(
   x = list(1, 2:3, 4:6),
   y = list(TRUE, 1, "a"),
@@ -365,7 +288,7 @@ df
 #> 3 <int [3]> <chr [1]> <fn>
 ```
 
-``` r
+```r
 df %>%
   rowwise() %>%
   summarize(
@@ -382,12 +305,11 @@ df %>%
 #> 3        3 character   1.58
 ```
 
-### Simulation {#simulation}
+### Simulation
 
-The basic idea of using `rowwise` to perform simulation is to store all
-your simulation parameters in a data frame, similar to `purrr::pmap`.
+The basic idea of using `rowwise` to perform simulation is to store all your simulation parameters in a data frame, similar to `purrr::pmap`.
 
-``` r
+```r
 df <- tribble(
   ~id, ~n, ~min, ~max,
   1, 3, 0, 1,
@@ -396,10 +318,9 @@ df <- tribble(
 )
 ```
 
-Then you can either generate a list-column containing the simulated
-values with `mutate`:
+Then you can either generate a list-column containing the simulated values with `mutate`:
 
-``` r
+```r
 df %>%
   rowwise() %>%
   mutate(sim = list(runif(n, min, max)))
@@ -413,10 +334,9 @@ df %>%
 #> 3     3     2   100  1000 <dbl [2]>
 ```
 
-Or take advantage of `summarize`’s new features to return multiple rows
-per group:
+Or take advantage of `summarize`’s new features to return multiple rows per group:
 
-``` r
+```r
 df %>%
   rowwise(everything()) %>%
   summarize(sim = runif(n, min, max))
@@ -443,10 +363,9 @@ df %>%
 
 <my-callout>
 
-In dplyr 1.1, you should use `reframe()` instead of `summarize()` to
-return multiple rows.
+In dplyr 1.1, you should use `reframe()` instead of `summarize()` to return multiple rows.
 
-``` r
+```r
 df |>
   rowwise(everything()) |>
   reframe(sim = runif(n, min, max))
@@ -454,10 +373,9 @@ df |>
 
 </my-callout>
 
-Without `rowwise`, you would need to use `purrr::pmap` to perform the
-simulation.
+Without `rowwise`, you would need to use `purrr::pmap` to perform the simulation.
 
-``` r
+```r
 df %>%
   mutate(sim = purrr::pmap(., ~ runif(..2, ..3, ..4)))
 # !collapse(1:6)
@@ -469,11 +387,11 @@ df %>%
 #> 3     3     2   100  1000 <dbl [2]>
 ```
 
-## Group-wise Models {#group-wise-models}
+## Group-wise Models
 
 The new `nest_by()` function works similarly to `group_nest()`
 
-``` r
+```r
 by_species <- penguins %>% nest_by(species)
 by_species
 # !collapse(1:7)
@@ -488,7 +406,7 @@ by_species
 
 Now we can use `mutate` to fit a model to each data frame:
 
-``` r
+```r
 by_species <- by_species %>%
   rowwise(species) %>%
   mutate(model = list(lm(bill_length_mm ~ bill_depth_mm, data = data)))
@@ -504,11 +422,9 @@ by_species
 #> 3 Gentoo             [124 × 7] <lm>
 ```
 
-And then extract model summaries or coefficients with `summarize()` and
-`broom` functions (note that `by_species` is still a rowwise data
-frame):
+And then extract model summaries or coefficients with `summarize()` and `broom` functions (note that `by_species` is still a rowwise data frame):
 
-``` r
+```r
 by_species %>%
   summarize(broom::glance(model))
 # !collapse(1:11) collapsed
@@ -547,7 +463,7 @@ by_species %>%
 
 An alternative approach:
 
-``` r
+```r
 penguins %>%
   group_by(species) %>%
   group_modify(~ broom::tidy(lm(bill_length_mm ~ bill_depth_mm, data = .x)))
@@ -564,26 +480,23 @@ penguins %>%
 #> 6 Gentoo    bill_depth_mm    2.02      0.219      9.24 1.02e-15
 ```
 
-## New `summarize` Features {#new-summarize-features}
+## New `summarize` Features
 
 <my-callout>
 
-Use `reframe()` instead of `summarize()` to return multiple rows
-starting from dplyr 1.1.
+Use `reframe()` instead of `summarize()` to return multiple rows starting from dplyr 1.1.
 
 </my-callout>
 
-### Multiple Rows and Columns {#multiple-rows-and-columns}
+### Multiple Rows and Columns
 
-Two big changes make `summarize()` much more flexible. A single summary
-expression can now return:
+Two big changes make `summarize()` much more flexible. A single summary expression can now return:
 
-- A vector of any length, creating multiple rows (so we can use summary
-  functions that return multiple values without `list`).
+- A vector of any length, creating multiple rows (so we can use summary functions that return multiple values without `list`).
 
 - A data frame, creating multiple columns.
 
-``` r
+```r
 penguins_grouped %>%
   summarize(
     bill_length_dist = quantile(bill_length_mm,
@@ -617,7 +530,7 @@ penguins_grouped %>%
 
 Or return multiple columns from a single summary expression:
 
-``` r
+```r
 penguins_grouped %>%
   summarize(tibble(
     min = min(bill_depth_mm, na.rm = TRUE),
@@ -632,14 +545,9 @@ penguins_grouped %>%
 #> 3 Gentoo     13.1  17.3
 ```
 
-At first glance, this may not seem so different from supplying multiple
-name-value pairs, but it is useful inside functions. For example, in the
-previous `quantile` code, it would be nice to reduce the duplication so
-that we don’t have to type the quantile values twice. Because summary
-expressions can now be data frames or tibbles, we can write a simple
-function:
+At first glance, this may not seem so different from supplying multiple name-value pairs, but it is useful inside functions. For example, in the previous `quantile` code, it would be nice to reduce the duplication so that we don’t have to type the quantile values twice. Because summary expressions can now be data frames or tibbles, we can write a simple function:
 
-``` r
+```r
 quibble <- function(x, q = c(0.25, 0.5, 0.75), na.rm = TRUE) {
   tibble(x = quantile(x, q, na.rm = na.rm), q = q)
 }
@@ -669,10 +577,9 @@ penguins_grouped %>%
 #> 9 Gentoo     15.7  0.75
 ```
 
-Combining glue syntax and tidy evaluation makes it easy to name the
-columns dynamically.
+Combining glue syntax and tidy evaluation makes it easy to name the columns dynamically.
 
-``` r
+```r
 quibble <- function(x, q = c(0.25, 0.5, 0.75), na.rm = TRUE) {
   tibble(
     "{{ x }}_quantile" := quantile(x, q, na.rm = na.rm),
@@ -705,12 +612,9 @@ penguins_grouped %>%
 #> 9 Gentoo                           221                0.75
 ```
 
-As an aside, if we name the tibble expression in `summarize()`, that
-part will be packed in the result, which can be solved with
-`tidyr::unpack`. When we leave the name off, the data frame result is
-automatically unpacked.
+As an aside, if we name the tibble expression in `summarize()`, that part will be packed in the result, which can be solved with `tidyr::unpack`. When we leave the name off, the data frame result is automatically unpacked.
 
-``` r
+```r
 penguins_grouped %>%
   summarize(df = quibble(flipper_length_mm))
 # !collapse(1:20) collapsed
@@ -736,28 +640,23 @@ penguins_grouped %>%
 #> 9 Gentoo                              221                 0.75
 ```
 
-### Non-summary Context {#non-summary-context}
+### Non-summary Context
 
-In combination with rowwise operations, `summarize()` is now
-sufficiently powerful to replace many workflows that previously required
-a `map()` function.
+In combination with rowwise operations, `summarize()` is now sufficiently powerful to replace many workflows that previously required a `map()` function.
 
-For example, to read all the .csv files in the current directory, you
-could write:
+For example, to read all the .csv files in the current directory, you could write:
 
-``` r
+```r
 tibble(path = dir(pattern = "\\.csv$")) %>%
   rowwise(path) %>%
   summarize(read_csv(path))
 ```
 
-## Move Columns {#move-columns}
+## Move Columns
 
-The new verb `relocate` changes column positions with the same syntax as
-`select`. By default, it moves the selected columns to the left-hand
-side:
+The new verb `relocate` changes column positions with the same syntax as `select`. By default, it moves the selected columns to the left-hand side:
 
-``` r
+```r
 penguins %>% relocate(island)
 # !collapse(1:16) collapsed
 #> # A tibble: 344 × 8
@@ -813,10 +712,9 @@ penguins %>% relocate(sex, body_mass_g, .after = species)
 #> # ℹ 2 more variables: flipper_length_mm <int>, year <int>
 ```
 
-Similarly, `mutate` gains new arguments `.after` and `.before` to
-control where new columns should appear.
+Similarly, `mutate` gains new arguments `.after` and `.before` to control where new columns should appear.
 
-``` r
+```r
 penguins %>%
   mutate(mass_double = body_mass_g * 2, .before = 1)
 # !collapse(1:15) collapsed
@@ -837,28 +735,23 @@ penguins %>%
 #> # ℹ 3 more variables: body_mass_g <int>, sex <fct>, year <int>
 ```
 
-## Row Mutations {#row-mutations}
+## Row Mutations
 
-dplyr has a new experimental family of row mutation functions inspired
-by SQL’s `UPDATE`, `INSERT`, `UPSERT`, and `DELETE`. Like the join
-functions, they all work with a pair of data frames:
+dplyr has a new experimental family of row mutation functions inspired by SQL’s `UPDATE`, `INSERT`, `UPSERT`, and `DELETE`. Like the join functions, they all work with a pair of data frames:
 
 - `rows_update(x, y)` updates existing rows in x with values in y.
 
-- `rows_patch(x, y)` works like rows_update() but only changes `NA`
-  values.
+- `rows_patch(x, y)` works like rows_update() but only changes `NA` values.
 
 - `rows_insert(x, y)` adds new rows to x from y.
 
-- `rows_upsert(x, y)` updates existing rows in x and adds new rows from
-  y.
+- `rows_upsert(x, y)` updates existing rows in x and adds new rows from y.
 
 - `rows_delete(x, y)` deletes rows in x that match rows in y.
 
-The `rows_` functions match x and y using **keys**. All of them check
-that the keys of x and y are valid (i.e. unique) before doing anything.
+The `rows_` functions match x and y using **keys**. All of them check that the keys of x and y are valid (i.e. unique) before doing anything.
 
-``` r
+```r
 df <- tibble(a = 1:3, b = letters[c(1:2, NA)], c = 0.5 + 0:2)
 df
 # !collapse(1:6)
@@ -872,7 +765,7 @@ df
 
 We can use `rows_insert()` to add new rows:
 
-``` r
+```r
 new <- tibble(a = c(4, 5), b = c("d", "e"), c = c(3.5, 4.5))
 
 rows_insert(df, new)
@@ -888,10 +781,9 @@ rows_insert(df, new)
 #> 5     5 e       4.5
 ```
 
-Note that `rows_insert()` will fail if we attempt to insert a row that
-already exists:
+Note that `rows_insert()` will fail if we attempt to insert a row that already exists:
 
-``` r
+```r
 df %>% rows_insert(tibble(a = 3, b = "c"))
 #> Matching, by = "a"
 #> Error in `rows_insert()`:
@@ -910,10 +802,9 @@ df %>% rows_insert(tibble(a = 3, b = "c"), by = c("a", "b"))
 #> 4     3 c      NA
 ```
 
-If you want to update existing values, use `rows_update()`. It will
-throw an error if one of the rows to update does not exist:
+If you want to update existing values, use `rows_update()`. It will throw an error if one of the rows to update does not exist:
 
-``` r
+```r
 df %>% rows_update(tibble(a = 3, b = "c"))
 # !collapse(1:8)
 #> Matching, by = "a"
@@ -932,10 +823,9 @@ df %>% rows_update(tibble(a = 4, b = "d"))
 #> ℹ Use `unmatched = "ignore"` if you want to ignore these `y` rows.
 ```
 
-`rows_patch()` is a variant of `rows_update()` that will only update
-values in x that are `NA`.
+`rows_patch()` is a variant of `rows_update()` that will only update values in x that are `NA`.
 
-``` r
+```r
 df %>% rows_patch(tibble(a = 1:3, b = "patch"))
 # !collapse(1:7)
 #> Matching, by = "a"
@@ -949,7 +839,7 @@ df %>% rows_patch(tibble(a = 1:3, b = "patch"))
 
 `rows_upsert` updates a df or inserts new rows.
 
-``` r
+```r
 df %>%
   rows_upsert(tibble(a = 3, b = "c")) %>% # update
   rows_upsert(tibble(a = 4, b = "d")) # insert
@@ -965,36 +855,25 @@ df %>%
 #> 4     4 d      NA
 ```
 
-## Context Dependent Expressions {#context-dependent-expressions}
+## Context Dependent Expressions
 
-`n()` is a special function in dplyr that returns the number of
-observations in the current group. The new version adds more such
-functions, aka context-dependent expressions. They return information
-about the “current” group or “current” variable, so they only work
-inside specific contexts like `summarize()` and `mutate()`.
-Specifically, a family of `cur_` functions is added:
+`n()` is a special function in dplyr that returns the number of observations in the current group. The new version adds more such functions, aka context-dependent expressions. They return information about the “current” group or “current” variable, so they only work inside specific contexts like `summarize()` and `mutate()`. Specifically, a family of `cur_` functions is added:
 
-- `cur_data()` gives the current data for the current group (excluding
-  grouping variables, `cur_data_all` in the development version returns
-  grouping variables as well)
+- `cur_data()` gives the current data for the current group (excluding grouping variables, `cur_data_all` in the development version returns grouping variables as well)
 
-- `cur_group()` gives the group keys, a tibble with one row and one
-  column for each grouping variable.
+- `cur_group()` gives the group keys, a tibble with one row and one column for each grouping variable.
 
-- `cur_group_id()` gives a unique numeric identifier for the current
-  group
+- `cur_group_id()` gives a unique numeric identifier for the current group
 
-- `cur_column()` gives the **name** of the current column (in `across()`
-  only).
+- `cur_column()` gives the **name** of the current column (in `across()` only).
 
 <my-callout>
 
-`cur_data()` is deprecated in favor of `pick(col1, col2, ...)` in dplyr
-1.1.
+`cur_data()` is deprecated in favor of `pick(col1, col2, ...)` in dplyr 1.1.
 
 </my-callout>
 
-``` r
+```r
 df <- tibble(
   g = sample(rep(letters[1:3], 1:3)),
   x = runif(6),
@@ -1044,13 +923,11 @@ gf %>% mutate(across(everything(), ~ paste(cur_column(), round(.x, 2))))
 #> 6 b     x 0.32 y 0.1
 ```
 
-## Superseded Functions {#superseded-functions}
+## Superseded Functions
 
-`top_n()`, `sample_n()`, and `sample_frac()` have been superseded in
-favor of a new family of slice helpers: `slice_min()`, `slice_max()`,
-`slice_head()`, `slice_tail()`, `slice_random()`.
+`top_n()`, `sample_n()`, and `sample_frac()` have been superseded in favor of a new family of slice helpers: `slice_min()`, `slice_max()`, `slice_head()`, `slice_tail()`, `slice_random()`.
 
-``` r
+```r
 # select penguins per group on body mass
 penguins_grouped %>%
   slice_max(body_mass_g, n = 1)
@@ -1078,7 +955,7 @@ penguins_grouped %>%
 #> # ℹ 2 more variables: sex <fct>, year <int>
 ```
 
-``` r
+```r
 # random sampling
 penguins %>%
   slice_sample(n = 10)
@@ -1118,11 +995,9 @@ penguins %>%
 #> # ℹ 2 more variables: sex <fct>, year <int>
 ```
 
-`summarize()` gains a new argument `.groups` to control the grouping
-structure of the result.
+`summarize()` gains a new argument `.groups` to control the grouping structure of the result.
 
-- `.groups = "drop_last"` drops the last grouping level (i.e. the
-  default behavior).
+- `.groups = "drop_last"` drops the last grouping level (i.e. the default behavior).
 
 - `.groups = "drop"` drops all grouping levels and returns a tibble.
 
@@ -1130,12 +1005,11 @@ structure of the result.
 
 - `.groups = "rowwise"` turns each row into its own group.
 
-## Other Changes {#other-changes}
+## Other Changes
 
-The new `rename_with()` makes it easier to rename variables
-programmatically:
+The new `rename_with()` makes it easier to rename variables programmatically:
 
-``` r
+```r
 penguins %>%
   rename_with(stringr::str_to_upper)
 # !collapse(1:15) collapsed
@@ -1156,10 +1030,9 @@ penguins %>%
 #> # ℹ 2 more variables: SEX <fct>, YEAR <int>
 ```
 
-You can optionally choose which columns to apply the transformation to
-with the second argument:
+You can optionally choose which columns to apply the transformation to with the second argument:
 
-``` r
+```r
 penguins %>%
   rename_with(stringr::str_to_upper, starts_with("bill"))
 # !collapse(1:15) collapsed
@@ -1180,10 +1053,9 @@ penguins %>%
 #> # ℹ 2 more variables: sex <fct>, year <int>
 ```
 
-`mutate()` gains an argument `.keep` that allows you to control which
-columns are retained in the output:
+`mutate()` gains an argument `.keep` that allows you to control which columns are retained in the output:
 
-``` r
+```r
 penguins %>% mutate(
   double_mass = body_mass_g * 2,
   island_lower = stringr::str_to_lower(island),
@@ -1223,18 +1095,15 @@ penguins %>% mutate(double_mass = body_mass_g * 2, .keep = "none")
 #> # ℹ 334 more rows
 ```
 
-## Recipes {#recipes}
+## Recipes
 
-This in-progress section documents tasks that would otherwise have been
-impossible or laborious with previous versions of dplyr.
+This in-progress section documents tasks that would otherwise have been impossible or laborious with previous versions of dplyr.
 
 ### Replace Missing Values in Multiple Columns {#replace-missing-values-in-multiple-columnes}
 
-Since `tidyr::replace_na` does not support tidy select syntax, replacing
-NA values in multiple columns could be drudgery. Now `coalesce` and
-`across` make it easy:
+Since `tidyr::replace_na` does not support tidy select syntax, replacing NA values in multiple columns could be drudgery. Now `coalesce` and `across` make it easy:
 
-``` r
+```r
 penguins %>% summarize(across(starts_with("bill"), ~ sum(is.na(.x))))
 #> # A tibble: 1 × 2
 #>   bill_length_mm bill_depth_mm
@@ -1250,12 +1119,11 @@ penguins %>%
 #> 1              0             0
 ```
 
-### Rolling Regression {#rolling-regression}
+### Rolling Regression
 
-We can easily perform rolling computations with the `slider` package and
-`pick()`.
+We can easily perform rolling computations with the `slider` package and `pick()`.
 
-``` r
+```r
 library(slider)
 library(lubridate)
 #> 
@@ -1283,7 +1151,7 @@ stock
 #> # ℹ 5,022 more rows
 ```
 
-``` r
+```r
 # Arrange and group by `Symbol` (i.e. Google)
 stock <- stock %>%
   arrange(Symbol, Date) %>%

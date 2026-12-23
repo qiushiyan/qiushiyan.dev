@@ -1,6 +1,6 @@
 {
   "front": {
-    "scope": "markdown,md,quarto",
+    "scope": "markdown,mdx",
     "prefix": "front",
     "body": [
       "---",
