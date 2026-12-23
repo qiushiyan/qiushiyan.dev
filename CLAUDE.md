@@ -24,27 +24,26 @@ Every page is a static file. Astro builds with no adapter, so a route with `prer
 ## Content pipeline
 
 ```
-quarto-contents/**/index.qmd  --pnpm quarto-->  content/**/index.md
-content/posts/<slug>/index.mdx + figures.tsx    (a post that draws its own figures; no .qmd)
+content/{posts,notes}/<dir>/index.md, or index.mdx + figures.tsx when it draws its own figures
 content/  --collections (src/content.config.ts)-->  Markdown pipeline (src/lib/markdown/)  -->  HTML in Astro's content store
 page  --render(entry)-->  <Content />
 ```
 
-- **A post with figures is `.mdx`, and that file is the source.** Its pictures are components in `figures.tsx` beside it, rendered to static HTML. Read `docs/figures.md` before drawing or changing one.
-- **Other posts and notes are Quarto output.** The `.qmd` is the source; the generated `.md` also carries rendered code output and a `headings` frontmatter list produced by Quarto filters. Quarto and R are usually not installed, so a prose fix goes into both files, identically. In knitr chunks, `class-output` assigns a language to text output.
+- **`index.md` or `index.mdx` is the source; edit it directly.** Write new ones as `.mdx`. A post's pictures are components in `figures.tsx` beside it, rendered to static HTML. Read `docs/figures.md` before drawing or changing one.
+- **The older `.md` files came out of Quarto, which is gone.** Results they show are a record of an old run. Four headings carry an explicit `{#id}` that differs from their text, because links point at it. Most don't parse as MDX, so leave them `.md`.
+- **One line per paragraph,** so a sentence can be found by searching.
 - **Read content through `src/lib/content/*`** (`getPosts`, `getNotes`, `getRecipes`, …): it hides drafts in production. Collections are `posts` and `notes` (Markdown) and `recipes` (`content/recipes/index.yaml` plus the source files).
-- **The Markdown pipeline is remark/rehype under `unified()`** from `@astrojs/markdown-remark`; Astro 7's default processor (Sätteri) doesn't run remark or rehype plugins. The plugin order is in `src/lib/markdown/index.ts`, and `rehype-raw` runs first because Quarto's custom elements are raw HTML. `.mdx` goes through the same plugins, with its lowercase tags turned into ordinary elements first (`mdx-elements.ts`). It runs in Node during content sync and adds `readingTime`, `lastModified` and `elements` to each entry's frontmatter (`src/lib/markdown/types.ts`).
+- **The Markdown pipeline is remark/rehype under `unified()`** from `@astrojs/markdown-remark`; Astro 7's default processor (Sätteri) doesn't run remark or rehype plugins. The plugin order is in `src/lib/markdown/index.ts`, and `rehype-raw` runs first because custom elements in `.md` are raw HTML. `.mdx` goes through the same plugins, with its lowercase tags turned into ordinary elements first (`mdx-elements.ts`). It runs in Node during content sync and adds `readingTime`, `lastModified`, `toc` and `elements` to each entry's frontmatter (`src/lib/markdown/types.ts`).
 - **Code blocks render with Expressive Code** (`src/lib/markdown/expressive-code.ts`), using the site's light and dark code themes. Authoring syntax:
-  - Leading `#| filename:` / `#| caption:` lines become the frame title and a caption. Other `#|` lines, such as Quarto chunk options, stay visible as code.
+  - Leading `#| filename:` / `#| caption:` lines become the frame title and a caption. Other `#|` lines stay visible as code.
   - Code Hike's comment annotations `!mark(a:b)`, `!collapse(a:b)` (optionally `collapsed`) and `!callout[/regex/] text` (optionally `:right`). `src/lib/markdown/code-annotations.ts` translates them, using Expressive Code internals: after upgrading Expressive Code, check posts that use each annotation.
   - Highlighted inline code is written ``_py`code`_``; Shiki renders it (`src/lib/markdown/inline.ts`).
   - `<code-switcher>` around several fenced blocks becomes tabs.
 - **Custom elements in content are static or interactive.**
   - Static ones (`<my-callout>`, `<my-chat>`, `<my-steps>`, `<iframe>`, images) become plain HTML at build (`src/lib/markdown/custom-elements.ts`).
   - Interactive ones are listed in `src/lib/markdown/elements.ts`. Each has a script component in `src/components/content-elements/`, and a page loads only the scripts its entry uses. A new one needs an entry in both. The build warns about an unknown hyphenated tag.
-  - The `components:` frontmatter in some posts is a leftover nothing reads.
-- **Images** in Markdown, including Quarto's raw `<img>` tags, are resized and fingerprinted by `astro:assets` at build.
-- **`lastModified` is the file's last git commit,** so any commit touching a post bumps its "Updated" date.
+- **Images** in Markdown, including raw `<img>` tags, are resized and fingerprinted by `astro:assets` at build.
+- **`lastModified` is the file's last git commit,** so any commit touching a post bumps its "Updated" date. Give a commit that rewrites files without changing what they say the trailer `Content-Migration: true`, and it is skipped.
 - **After changing Expressive Code options or a Markdown plugin, delete `.astro/` and `node_modules/.astro/`.** Astro caches rendered `.md` by the post's text and doesn't notice the change; after an Expressive Code change, cached pages also keep linking an `ec.*.css` that dev answers with a 404.
 - **An error while rendering a `.md` post is only logged, and its page ships empty.** `src/lib/article-check.ts` fails the build when a published post or note has no page or an empty article.
 

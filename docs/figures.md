@@ -73,7 +73,6 @@ HTML figures use Tailwind classes and the theme's colours (`border`, `bg-muted`,
   JavaScript, and what shows first makes sense alone.
 
 In `.mdx`, `{` and `<` in prose are code: put them in backticks or write `&lt;`.
-A post that runs R or Python stays in Quarto, which can't use these components.
 
 ## What the build catches
 
