@@ -119,7 +119,9 @@ The last one is about me. I had agents read my daily prompts and tell me about h
 
 ## Fix it in the right place
 
-Once you know what's wrong, it's tempting to add another line to the instructions. That line costs context in every session, and agents may not follow it anyway. I ask these questions first:
+Once you know what's wrong, it's tempting to add another line to the instructions. One developer [had Claude read a month of their messages](https://barazany.dev/blog/mining-claude-history-ultracode), and their `CLAUDE.md` went from 2 lines to 23 rules.
+
+I try to add a rule last. It costs context in every session, and agents may not follow it anyway. I ask these questions first:
 
 <my-steps>
 
@@ -176,6 +178,10 @@ Find where agents had to work around something, guess, or do a step twice, and w
 
 Then tell me what you would change, starting with what we could remove. Try each fix on the examples you found. Which ones would it have helped, and what would it have made worse? Ask me before you build anything, because the logs don't show what I was fine with.
 ```
+
+The logs can mislead an agent. One of mine counted 85 shell commands that it thought I had to approve by hand, and it changed a skill to avoid them. But I run Claude Code with permission checks turned off. I had never approved any of them.
+
+Hamel Husain, who teaches people how to test AI products, says to [build the list of problems from human review](https://hamel.dev/notes/llm/ai-product-engineering/evals-error-analysis.html) instead of asking a model to invent one. I still let agents do the reading, because there's far too much of it for me. But I'm the one who says what counts as a problem.
 
 Claude Code deletes sessions after 30 days by default. If you want to look further back, raise `cleanupPeriodDays` in your settings.
 
