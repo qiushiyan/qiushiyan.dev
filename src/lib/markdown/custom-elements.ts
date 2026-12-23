@@ -12,7 +12,8 @@ import type { AstroFile } from "./types";
   the page loads their scripts.
 */
 
-const infoIcon = () =>
+/** A Lucide icon, drawn inline. */
+const icon = (className: string, shapes: Element[]) =>
   h(
     "svg",
     {
@@ -23,14 +24,45 @@ const infoIcon = () =>
       strokeWidth: 2,
       strokeLinecap: "round",
       strokeLinejoin: "round",
-      className: ["callout-icon"],
+      className: [className],
     },
-    [
-      h("circle", { cx: 12, cy: 12, r: 10 }),
-      h("path", { d: "M12 16v-4" }),
-      h("path", { d: "M12 8h.01" }),
-    ],
+    shapes,
   );
+
+const infoIcon = () =>
+  icon("callout-icon", [
+    h("circle", { cx: 12, cy: 12, r: 10 }),
+    h("path", { d: "M12 16v-4" }),
+    h("path", { d: "M12 8h.01" }),
+  ]);
+
+const botIcon = () =>
+  icon("chat-icon", [
+    h("path", { d: "M12 8V4H8" }),
+    h("rect", { width: 16, height: 12, x: 4, y: 8, rx: 2 }),
+    h("path", { d: "M2 14h2" }),
+    h("path", { d: "M20 14h2" }),
+    h("path", { d: "M15 13v2" }),
+    h("path", { d: "M9 13v2" }),
+  ]);
+
+const personIcon = () =>
+  icon("chat-icon", [
+    h("circle", { cx: 12, cy: 8, r: 5 }),
+    h("path", { d: "M20 21a8 8 0 0 0-16 0" }),
+  ]);
+
+/** One turn of a `<my-chat>`. The speaker's name is for screen readers; sighted readers get the icon. */
+const chatMessage = (node: Element) => {
+  const isAgent = node.properties.from === "agent";
+  return h("div.chat-message", { className: [isAgent ? "chat-agent" : "chat-me"] }, [
+    h("span.chat-avatar", [
+      isAgent ? botIcon() : personIcon(),
+      h("span.sr-only", isAgent ? "Agent:" : "Me:"),
+    ]),
+    h("div.chat-body", node.children),
+  ]);
+};
 
 const staticElements: Record<string, (node: Element) => Element> = {
   /** `<my-callout title="…">`: an aside set off from the body text. */
@@ -39,6 +71,19 @@ const staticElements: Record<string, (node: Element) => Element> = {
       h("p.callout-title", [infoIcon(), String(node.properties.title ?? "Note")]),
       ...node.children,
     ]),
+  /** `<my-chat title="…">`: a conversation, one `<my-message from="me | agent">` per turn. */
+  "my-chat": (node) => {
+    // Rewritten in place: the visitor goes on to walk these same nodes, and would warn about the tag.
+    for (const child of node.children) {
+      if (child.type === "element" && child.tagName === "my-message") {
+        Object.assign(child, chatMessage(child));
+      }
+    }
+    return h("figure.chat", [
+      node.properties.title ? h("figcaption", String(node.properties.title)) : "",
+      ...node.children,
+    ]);
+  },
   /** `<my-steps>`: each <h4> inside starts a numbered step. */
   "my-steps": (node) => h("div.steps", node.children),
   /** An embedded page, with a plain link out beneath it. */

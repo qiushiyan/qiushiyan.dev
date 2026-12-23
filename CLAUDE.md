@@ -38,7 +38,7 @@ page  --render(entry)-->  <Content />
   - Highlighted inline code is written ``_py`code`_``; Shiki renders it (`src/lib/markdown/inline.ts`).
   - `<code-switcher>` around several fenced blocks becomes tabs.
 - **Custom elements in content are static or interactive.**
-  - Static ones (`<my-callout>`, `<my-steps>`, `<iframe>`, images) become plain HTML at build (`src/lib/markdown/custom-elements.ts`).
+  - Static ones (`<my-callout>`, `<my-chat>`, `<my-steps>`, `<iframe>`, images) become plain HTML at build (`src/lib/markdown/custom-elements.ts`).
   - Interactive ones are listed in `src/lib/markdown/elements.ts`. Each has a script component in `src/components/content-elements/`, and a page loads only the scripts its entry uses. A new one needs an entry in both. The build warns about an unknown hyphenated tag.
   - The `components:` frontmatter in some posts is a leftover nothing reads.
 - **Images** in Markdown, including Quarto's raw `<img>` tags, are resized and fingerprinted by `astro:assets` at build.

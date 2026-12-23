@@ -36,6 +36,89 @@
   color: var(--color-primary);
 }
 
+/* ── <my-chat>: the agent's turns on the left, mine in a bubble on the right ── */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-block: var(--line);
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--color-popover);
+  padding: 1.25rem;
+  overflow: clip;
+
+  & > figcaption {
+    margin: -1.25rem -1.25rem 0;
+    border-block-end: 1px solid var(--color-border);
+    padding: 0.625rem 1.25rem;
+    color: var(--color-muted-foreground);
+    font-weight: 500;
+    font-size: 0.8125rem;
+  }
+}
+
+.chat-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.chat-me {
+  flex-direction: row-reverse;
+}
+
+.chat-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-muted-foreground);
+
+  .chat-agent > & {
+    color: var(--color-primary);
+  }
+}
+
+.chat-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.chat-body {
+  min-width: 0;
+  font-size: 0.9375rem;
+
+  & > * {
+    margin-block: 0.75rem;
+  }
+
+  & > :first-child {
+    margin-block-start: 0;
+  }
+
+  & > :last-child {
+    margin-block-end: 0;
+  }
+
+  .chat-agent > & {
+    flex: 1;
+    /* Centres the first line on the avatar. */
+    padding-block-start: 0.25rem;
+  }
+
+  .chat-me > & {
+    border-radius: 1.125rem;
+    border-start-end-radius: 0.25rem;
+    background: var(--color-muted);
+    padding: 0.625rem 1rem;
+    max-width: 85%;
+  }
+}
+
 /* ── <my-steps>: each <h4> starts a step, numbered on the vertical rule ── */
 .steps {
   counter-reset: step;
