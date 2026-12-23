@@ -1,5 +1,11 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
-  // content/ is what readers see: the posts' text and the recipe sources. Figures beside a post are code.
-  "ignorePatterns": ["content/**/*.{md,mdx}", "content/recipes/", "worker-configuration.d.ts"]
+  // content/ is what readers see: the posts' text and the recipe sources. Figures and examples beside a
+  // post are code, but their recorded results stay exactly as printed.
+  "ignorePatterns": [
+    "content/**/*.{md,mdx}",
+    "content/**/code/*.json",
+    "content/recipes/",
+    "worker-configuration.d.ts"
+  ]
 }

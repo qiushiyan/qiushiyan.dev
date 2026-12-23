@@ -4,6 +4,8 @@
   // The Worker has its own tsconfig: its runtime types would replace the DOM's here.
   "exclude": ["dist", "node_modules", ".claude", "worker", "worker-configuration.d.ts"],
   "compilerOptions": {
+    // Each example beside a post is its own module, even with nothing to import.
+    "moduleDetection": "force",
     "paths": {
       "@/*": ["./src/*"]
     }

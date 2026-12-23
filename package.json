@@ -14,6 +14,7 @@
     "cf:deploy": "wrangler deploy",
     "cf:upload": "wrangler versions upload",
     "cf-typegen": "wrangler types",
+    "examples": "node scripts/examples.mjs",
     "spellcheck": "node scripts/spell-check.mjs",
     "db:migrate:local": "wrangler d1 migrations apply personal-website --local",
     "db:migrate:prod": "wrangler d1 migrations apply personal-website --remote"

@@ -1,0 +1,43 @@
+---
+title: Example patterns
+date: 2026-12-23
+slug: example-patterns
+draft: true
+description: Working examples to borrow from when a post shows code and what it prints. Drafts stay out of the published site.
+tags: ["other"]
+---
+
+import { MissChart } from "./figures";
+import bySize from "./code/by-size.json";
+
+The reasoning behind these is in `docs/examples.md`. Every block here comes from a file in `code/`, and `pnpm examples example-patterns` runs them all again.
+
+## A helper the examples share
+
+An ordinary module. The post shows it once, and each example imports it. A helper readers don't need stays in `code/` and out of the post.
+
+```ts
+#| filename: lru.ts
+#| file: code/lru.ts
+```
+
+## Code and what it prints
+
+`two-slots.ts` prints `two-slots.out`. Annotations such as `!mark` work as they do anywhere else.
+
+```ts
+#| filename: two-slots.ts
+#| file: code/two-slots.ts
+```
+
+```txt
+#| file: code/two-slots.out
+```
+
+Two slots is the size worth showing. A cache that forgot to move `A` back to the newest place would print 5 here, and the right answer at every other size.
+
+## A result in a chart and a sentence
+
+`by-size.ts` prints JSON, so the post can import it. The chart, its description and this sentence all read the same numbers: going from one slot to two saves {bySize[1] - bySize[2]} reads.
+
+<MissChart misses={bySize} reads={6} />

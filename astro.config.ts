@@ -7,6 +7,7 @@ import { defineConfig, fontProviders } from "astro/config";
 
 import { articleCheck } from "./src/lib/article-check";
 import { expressiveCodeOptions, markdownProcessor } from "./src/lib/markdown";
+import { watchExamples } from "./src/lib/watch-examples";
 
 /*
   A fully static site: `astro build` writes every page to dist/. Nothing in
@@ -48,7 +49,7 @@ export default defineConfig({
     },
   ],
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), watchExamples()],
     // The recipe editor island (CodeMirror + react-py) is ~520 KB and loads on recipe pages only.
     build: { chunkSizeWarningLimit: 600 },
   },
