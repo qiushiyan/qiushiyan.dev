@@ -1,66 +1,104 @@
 ---
-title: Preparing Agents for Success
-slug: preparing-agents-for-success
+title: Give Your Agents Hindsight
+slug: give-your-agents-hindsight
 date: "2026-12-23"
 description: |
-  Agents work around bad tools without telling you. I look for it in my old sessions.
+  Looking back at old sessions helps your agents, and it helps you too.
 tags:
   - LLM
-draft: true
+headings:
+- title: "Looking back"
+  slug: looking-back
+  depth: 2
+- title: "What to ask"
+  slug: what-to-ask
+  depth: 2
+- title: "Fix it in the right place"
+  slug: fix-it-in-the-right-place
+  depth: 2
+- title: "Look again"
+  slug: look-again
+  depth: 2
+- title: "Try it yourself"
+  slug: try-it-yourself
+  depth: 2
 ---
 
-While an agent was helping me with [my last post](/posts/teaching-an-agent-to-teach-me), it needed a screenshot of the page. Its first try failed:
+I have a CLI called [Envoy](https://github.com/qiushiyan/envoy) that lets one agent ask another for a code review. I had a feeling that agents were relearning it every time, so I asked one to go through two weeks of my sessions and check.
+
+There wasn't a single usage error. But in 81 of 108 runs, the agent looked up the instructions before it started a review.
+
+There was another problem I didn't know about. Envoy kept track of each review in a file with a random name. An agent would start the review in one shell command, and by the next command it no longer knew what the file was called.
+
+Agents had come up with several ways to get it back. Some just took the newest file, which could have belonged to a different review.
+
+The agent's first idea was to improve the instructions. I asked if we could delete the manual instead, because I only ever do two things with Envoy: ask one agent, or ask several.
+
+So now there is one command to start a review, and the review skill shows it. The agent picks a name for the review, like `review-r1`, and uses the same name to get the result:
 
 ``` bash
-AB="agent-browser --session v2"
-$AB open http://localhost:4321
-# command not found: agent-browser --session v2
+envoy run review-r1 --with codex \
+  --prompt-file brief.md
+envoy collect review-r1
 ```
 
-My shell is zsh, which treats that whole string as the name of one program. bash would have split it into words. The agent worked this out, wrote a small function instead, and got its screenshot:
+This is what worries me about agents working around problems. They're so good at it that you don't notice. The work gets done, just with more tokens and less attention left for the thing you asked for. And the next session starts from zero and does it all again.
 
-``` bash
-ab() { agent-browser --session v2 "$@"; }
-ab open http://localhost:4321
-```
+## Looking back {#looking-back}
 
-It didn't mention any of this. I found out later, when I had other agents look through my old sessions for problems with that tool. Two more sessions had made the same mistake this month, four times between them, and only one of the four was even recorded as an error.
+Most of us don't need to care about things like speculative decoding, and a language model can stay a black box. What we can work on is what goes in with it:
 
-Agents are so good at getting past things like this that I rarely hear about them. They find another way, spend some tokens and context on it, and go back to what I asked for. Then the next session starts from zero and does it again.
+<figure class="image">
+<svg viewBox="0 0 412 142" role="img" style="width:100%;max-width:32rem;height:auto" aria-label="Model plus context equals output. Context is circled, with a note that it is the part we control.">
+<rect x="4" y="38" width="92" height="46" rx="8" style="fill:none;stroke:var(--color-border)"/>
+<text x="50.0" y="67" style="font-size:17px;fill:var(--color-foreground);text-anchor:middle">model</text>
+<text x="117" y="68" style="font-size:17px;fill:var(--color-foreground);text-anchor:middle">+</text>
+<ellipse cx="204" cy="61" rx="68" ry="38" style="fill:color-mix(in srgb, var(--color-primary) 12%, transparent);stroke:var(--color-primary);stroke-width:2.5"/>
+<text x="204" y="67" style="font-size:17px;fill:var(--color-foreground);text-anchor:middle;font-weight:600">context</text>
+<text x="292" y="68" style="font-size:17px;fill:var(--color-foreground);text-anchor:middle">=</text>
+<rect x="312" y="38" width="96" height="46" rx="8" style="fill:none;stroke:var(--color-border)"/>
+<text x="360.0" y="67" style="font-size:17px;fill:var(--color-foreground);text-anchor:middle">output</text>
+<text x="204" y="130" style="font-size:12px;fill:var(--color-muted-foreground);text-anchor:middle;fill:var(--color-foreground);font-weight:600">the part we control</text>
+<path d="M204 116V103" style="stroke:var(--color-primary);stroke-width:2;fill:none"/>
+</svg>
+</figure>
 
-## What I can change
+Context can mean many things: the CLIs an agent runs, the skills and instructions it reads, what a tool prints when it fails, and the way you ask for help. That's what I mean by preparing agents for success.
 
-To me a model is mostly a black box, and I don't care much about things like speculative decoding. I care about what I can do to make it work better for me. That means the CLIs it runs, the skills and instructions it reads, what a tool prints when it fails, and the way I ask for things. I call this preparing agents for success. If I run the same kind of task next month, I don't want to type the same prompt again or watch an agent fall into the same trap.
+The problem is that we write all of this by guessing what an agent will need, and then rarely check. Our past sessions have the commands that failed, the detours, and every time you had to repeat yourself.
 
-Claude Code saves each session as a file on my machine, including the commands that failed and the times I had to repeat myself. So I keep asking agents to go back, read those files and tell me what I should change. I do it for my CLIs, my code review process, my notes, and the skill I use to do it, which is called [improve-tool](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/improve-tool/SKILL.md).
+So I've made a ritual of asking agents to read them. I have a skill for it called [improve-tool](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/improve-tool/SKILL.md), and I use it on my CLIs, my code review process, my notes, and the skill itself.
 
-## What I ask
+## What to ask {#what-to-ask}
 
-| What I want to know | Something we found |
+These are the questions I come back to. The first one is the one I ask most.
+
+| Question | What I found out |
 | --- | --- |
-| Where do agents get stuck? | Four broken browser commands. Only one was recorded as an error. |
-| Is this still worth keeping? | A check on my personal wiki complained in 32 of 51 sessions, mostly about things I didn't care about. It went from ten checks to three. |
-| Did my last change work? | Agents made far fewer mistakes with my session search tool. Another change to the same tool did nothing. |
-| What do I keep typing? | I kept asking for this kind of analysis by hand, in almost the same words. That became improve-tool. |
-| What do you want to teach me? | To give "exit criteria". When I ask an agent to wait for more evidence, I should say what would be enough. |
+| Is this worth keeping? | A check on my personal wiki complained in 32 of 51 sessions, mostly about things I didn't care about. I cut it from ten checks to three. |
+| Where do agents get stuck? | They kept guessing field names in the tool I use to search old sessions. |
+| What do I keep typing? | I was asking for this kind of analysis by hand, in almost the same words every time. That became improve-tool. |
+| What do you want to teach me? | When I ask an agent to wait for more evidence, I should tell it what would be enough. |
 
-Only five of my last 30 questions were about fixing something that annoyed me. The most common one, with nine, was whether something was working or worth keeping.
+The last one is about me. I had agents read my daily prompts and tell me about habits I hadn't noticed. I liked it enough to make it [a skill of its own](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/reflect/SKILL.md).
 
-The last one is more open. Last week I had agents read through my daily prompts, find patterns I didn't know I had, and tell me what they wanted to teach me. I liked that enough to have it turned into a [skill of its own](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/reflect/SKILL.md).
+## Fix it in the right place {#fix-it-in-the-right-place}
 
-## Where the fix goes
-
-When an agent trips over something, the easy fix is to add a line to its instructions. I try to ask these questions first, in order:
+Once you know what's wrong, it's tempting to add another line to the instructions. That line costs context in every session, and agents may not follow it anyway. I ask these questions first:
 
 <my-steps>
 
 #### Can we remove it?
 
-One of my tools used to end every session by suggesting what to work on next. For months it suggested the same task, which I never cared about. An agent studied the sessions and designed a better way to pick suggestions. I asked, "What if it suggests nothing at all?" It agreed that was better than its own design.
+One of my tools ended every session by suggesting what to work on next. For months it suggested the same task, which I never cared about.
+
+An agent studied the sessions and designed a smarter way to pick. I asked, "What if it suggests nothing at all?" It agreed that was better.
 
 #### Can code do it?
 
-I have a tool that waits for tests and code review on a change, then tells the agent what to fix. In one session a test failed while the review was still running. My tool said to wait. The agent fetched the log on its own and fixed the test. I could have written "always wait for the review" in bigger letters, but the agent was right, so I changed the tool.
+Another tool waits for tests and code review, then tells the agent what to fix. In one session a test failed while the review was still running. The tool said to wait, but the agent read the log and fixed the test anyway.
+
+The agent was right, so I changed the tool. Now it passes on the first failure.
 
 <figure class="image">
 <svg viewBox="0 0 412 268" role="img" style="width:100%;max-width:32rem;height:auto" aria-label="A test fails while a code review is still running. The tool told the agent to wait until the review finished. The agent waited only until the test failed, then read the log and fixed the test. The tool now stops waiting at the first failure and passes on the log.">
@@ -76,23 +114,23 @@ I have a tool that waits for tests and code review on a change, then tells the a
 
 #### Will the agent see it in time?
 
-Agents using my session search tool kept guessing the names of its fields, like `tool_name` when it's just `name`. The right names were in a reference file that they rarely opened. I put them on the first page of the skill.
+The right field names for my search tool were in a reference file, and agents rarely opened it. I moved them to the first page of the skill, and there were far fewer errors after that.
 
 #### Is it clear?
 
-Only then do I work on the wording. Anthropic's [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) is a good place to start, especially "Prefer general instructions over prescriptive steps."
+Sometimes I just haven't explained what I want clearly enough. Anthropic's [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) is a good place to start.
 
 </my-steps>
 
-## Checking the fix
+## Look again {#look-again}
 
-In one case, an agent studied four failures and proposed a rule to catch them. I had asked a second agent the same question, and it tried the rule on those four failures. It would have caught two.
+A fix is also a guess. An agent once studied four failures and wrote a rule to catch them. When a second agent tried the rule on the same four, it caught two.
 
-So the first check is cheap: try the fix on the examples it came from.
+So I go back after a change too. With Envoy, agents went from looking up the instructions in three out of four runs to fewer than one in five. But they still took about two minutes to get started, the same as before. That includes writing the request for the reviewer, so I don't know how much time the simpler command saved.
 
-That doesn't tell me how agents will behave with it, though. If I have two versions of a skill, I can't tell which one works better by reading them. For that I need a harness, something that gives both versions the same task in fresh sessions, several times, and checks what the agents did.
+You can also test a change before you rely on it. If you have two versions of a skill, you can't tell which one works better by reading them. You need some kind of harness that gives both versions the same task, a few times each, in fresh sessions.
 
-I used mine to test a change to improve-tool itself. After it rewrites something, I want the new text checked once more. The skill told the agent to do that itself before finishing, and it almost never did. Making the sentence sharper didn't help. What worked was having a second agent do the check:
+I built one for myself, and it has surprised me. improve-tool used to tell the agent to check its own writing before it finished. It almost never did, and a stronger sentence didn't help. Giving the check to a second agent did:
 
 <figure class="image">
 <svg viewBox="0 0 412 176" role="img" style="width:100%;max-width:30rem;height:auto" aria-label="Told to check its own writing, the agent did so in 1 of 13 runs. With a second agent doing the check, it happened in 33 of 33 runs.">
@@ -148,48 +186,28 @@ I used mine to test a change to improve-tool itself. After it rewrites something
 <figcaption>Each square is one test run. A filled square means the check happened.</figcaption>
 </figure>
 
-The second agent isn't free. In one of the tests it made the run take about twice as long.
+Mine isn't public, but you can start small. Save a real task that went wrong. Write down what a good result looks like. Then run the old and the new version a few times each, and compare.
 
-My harness isn't public, but the idea is small. Save a real task where something went wrong, write down what a good result looks like before you change anything, and run the old and the new version a few times each. Keep the answer out of reach. One of my test agents found the real fix in my git history.
+## Try it yourself {#try-it-yourself}
 
-Sometimes the harness tells me I wasted my time. This week I had improve-tool rewritten to be shorter and clearer, and spent about $90 worth of tokens comparing it with the old version. The log says: "This is a tie, not an improvement."
+At the end of the day, session histories are plain text. Claude Code, Codex and Pi all store them as JSONL files on your machine, so any agent can read them.
 
-## What the logs don't show
+They are noisy, though. In 60 of my sessions, only about 2% of the text was the conversation. The rest was tool output and metadata. If you do this often, you will want to give agents a better way to search. I use [Obelisk](https://github.com/tommy0103/obelisk), which puts all my sessions in a database.
 
-They show what happened, but not what I thought about it. An agent once counted 85 commands that it assumed I had to approve by hand, and it redesigned a skill to avoid them. The new way took two steps where the old one took one. A couple of weeks later I read its reasoning:
-
-<my-chat title="August 24, translated and shortened">
-
-<my-message from="me">
-
-I don't care about permissions here at all. I run Claude Code with permission checks turned off, and I want my skills to be able to run any command. You don't need to put this much effort into it.
-
-</my-message>
-
-</my-chat>
-
-I had never approved a single one of them. If something in the logs could be a problem or could just be how I like to work, I want the agent to ask me.
-
-## Trying it
-
-You don't need special tools to start. The files are plain text, but they're noisy. In 60 of my sessions, only about 2% of the text was the conversation, and the rest was tool output and metadata.
-
-I use [Obelisk](https://github.com/tommy0103/obelisk), which puts my sessions into a database that agents can search. I tested it against the raw files with two questions. Counting how often a tool failed took about a minute and a half either way. Finding two old conversations took under a minute with Obelisk and almost five minutes or more without it, partly because one of the files was gone and only Obelisk had a copy. Both ways found the same problems.
-
-Claude Code deletes sessions after 30 days by default. If you want to look back further, raise `cleanupPeriodDays` in your settings, and remember that those files can contain private things.
-
-Then pick one thing you've given your agents, and try something like this:
+You don't need it to begin. Pick one thing you've given your agents, and try this:
 
 ``` md
 Look through my recent sessions in ~/.claude/projects that used <tool>. They are JSONL files and mostly tool output, so write a small script to pull out what you need.
 
 Find where agents had to work around something, guess, or do a step twice, and where I had to correct them or ask again. Count how often each one happened and show me a short example.
 
-Then tell me what you would change, starting with what we could remove. Try each fix on the examples you found: which ones would it have helped, and what would it have made worse? Ask me before you build anything.
+Then tell me what you would change, starting with what we could remove. Try each fix on the examples you found. Which ones would it have helped, and what would it have made worse? Ask me before you build anything, because the logs don't show what I was fine with.
 ```
 
-Matt Pocock's [/retro](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) is worth reading too. It looks back at one session and suggests what to improve, and when I tested both on a problem from a single session, it was faster and cheaper than mine, though mine also saved a test case and had the result checked. Mine starts from a question and goes through many sessions. The useful parts came from things I kept asking about my own projects, so I'd start yours from the questions you keep asking.
+Claude Code deletes sessions after 30 days by default. If you want to look further back, raise `cleanupPeriodDays` in your settings.
 
-I don't run it on a schedule. Sometimes I come back to a tool after three days, sometimes after a month or a big change. And when a session has just used something new, I ask the agent before I close it:
+Matt Pocock's [/retro](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md) is a good skill to read before you write your own. It looks at one session and suggests improvements to the agent's environment. Mine starts from a question and goes through many sessions. Yours should fit the projects you care about and the questions you keep asking.
+
+It doesn't need a schedule. Sometimes I look back after three days, sometimes after a month. The smallest version is a question I ask at the end of a session that used something new:
 
 > If there is one thing you could improve about the tool I asked you to use, what would help you the most?
