@@ -31,7 +31,7 @@ const rehypeRawHtml = () => {
 };
 
 export const markdownProcessor = unified({
-  smartypants: false,
+  smartypants: true,
   remarkPlugins: [
     remarkHeadingAttrs,
     remarkCloseCustomElements,
