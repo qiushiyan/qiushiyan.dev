@@ -31,6 +31,7 @@ page  --render(entry)-->  <Content />
 
 - **`index.md` or `index.mdx` is the source; edit it directly.** Write new ones as `.mdx`. A post's pictures are components in `figures.tsx` beside it, rendered to static HTML. Read `docs/figures.md` before drawing or changing one.
 - **A post that shows what code prints takes both from files in `code/` beside it.** `pnpm examples <dir>` runs them again and fails if a recorded result differs; the site build never runs them. Read `docs/examples.md` before writing one.
+- **`docs/showcase/` has working samples of what a post can use,** at `/showcase` in `astro dev` and in no build. Copy from it. A change that adds or alters syntax, a content element or an integration for posts updates its sample there.
 - **The older `.md` files came out of Quarto, which is gone.** Results they show are a record of an old run. Four headings carry an explicit `{#id}` that differs from their text, because links point at it. Most don't parse as MDX, so leave them `.md`.
 - **One line per paragraph,** so a sentence can be found by searching.
 - **Read content through `src/lib/content/*`** (`getPosts`, `getNotes`, `getRecipes`, …): it hides drafts in production. Collections are `posts` and `notes` (Markdown) and `recipes` (`content/recipes/index.yaml` plus the source files).
@@ -53,6 +54,7 @@ page  --render(entry)-->  <Content />
 - **Layouts:**
   - `src/layouts/base-layout.astro`: the HTML shell, metadata and nav.
   - `page-layout.astro`: index pages.
+  - `showcase.astro`: the dev-only `/showcase`, set like a post.
   - `article-layout.astro`: posts and notes. It renders the entry, its details and table of contents and the content-element scripts, and marks the body for search. The details and contents are one block, a line under the title that becomes the rail at 80rem, so `<view-count>` renders once.
 - **Components by area:** `site/` (nav, theme, search, analytics), `article/`, `figures/` (the frame and the sketch pen for figures in posts), `lists/`, `post/`, `recipe/`, `content-elements/`.
 - **Interactivity:**

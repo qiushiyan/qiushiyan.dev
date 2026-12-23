@@ -1,4 +1,4 @@
-// Runs the code examples of posts and notes, and checks the results they show.
+// Runs the code examples of posts, notes and docs/showcase, and checks the results they show.
 // docs/examples.md describes how a post uses them.
 //
 //   pnpm examples                   check every post
@@ -90,9 +90,12 @@ const runPost = async (post) => {
 };
 
 const posts = (
-  await Array.fromAsync(glob(`content/{posts,notes}/${name ?? "*"}/index.mdx`, { cwd: root }))
+  await Array.fromAsync(
+    glob(`{content/posts,content/notes,docs}/${name ?? "*"}/index.mdx`, { cwd: root }),
+  )
 ).sort();
-if (posts.length === 0) console.error(`No index.mdx in content/{posts,notes}/${name ?? "*"}`);
+if (posts.length === 0)
+  console.error(`No index.mdx for ${name ?? "any post"} in content/posts, content/notes or docs`);
 
 let ok = posts.length > 0;
 for (const post of posts) ok = (await runPost(post)) && ok;

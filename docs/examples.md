@@ -4,8 +4,7 @@ How a post shows code together with what it prints, for the agent writing one. T
 code is a real file beside the post, and a command records its output. A reader can
 then trust that the result came from the code above it, and so can the next edit.
 
-See it working at `/posts/example-patterns` in `pnpm dev`. It is a draft post, so it
-never ships; copy from `content/posts/example-patterns/`.
+See it working at `/showcase` in `pnpm dev`, and copy from `docs/showcase/`.
 
 ## Decide whether it needs to run
 
@@ -55,7 +54,7 @@ Going from one slot to two saves {bySize[1] - bySize[2]} reads.
 - **Print the same thing every time.** Fix the seed, sort the rows, leave out times and
   paths. Save the response of a live API as a file, and say when it was fetched.
 - **Pick an example that a plausible mistake would get wrong.** Code can run and still
-  not show what the post claims. The gallery's cache is right at every size but two
+  not show what the post claims. The showcase's cache is right at every size but two
   when it has the obvious bug, so two is the size it shows.
 - **Print JSON when a chart or a sentence needs the numbers,** so nothing is copied.
 - **Another language** is one line in `commands` in `scripts/examples.mjs`.
