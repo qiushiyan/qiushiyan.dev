@@ -62,9 +62,11 @@ The first is that it works the way an agent expects. I have a small CLI for git 
 gwt create -n my-branch
 ```
 
-The second is that agents can combine it in ways I didn't plan for. When I see agents do something often, it's tempting to add a command for exactly that. Then the next session needs something slightly different, and the command is in the way.
+The second is that agents can combine it in ways I didn't plan for. This is the old Unix philosophy: write small programs that do one thing well and work together. `grep` and `sort` know nothing about each other, but you can pipe one into the other and get something neither was built for.
 
-That's why I like tools that let an agent write code, which people call code mode. Obelisk works this way: it gives the agent a few functions, and the agent writes the rest. Cloudflare [makes the case](https://blog.cloudflare.com/code-mode/) that models are better at this because they have seen a lot of real code and not many tool calls.
+It's tempting to do the opposite. I see agents do something often, so I add a command for exactly that. Then the next session needs something slightly different, and the command is in the way.
+
+Code mode takes the same idea further. The tool gives the agent a few functions, and the agent writes a script to put them together. Obelisk works this way. Cloudflare [makes the case](https://blog.cloudflare.com/code-mode/) that models are better at writing code than at calling tools, because they have seen a lot of real code and not many tool calls.
 
 It matches what I see. Obelisk has ready-made functions for common searches, but in about 1,500 scripts on my laptop, nine out of ten wrote their own SQL.
 
