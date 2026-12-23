@@ -291,6 +291,16 @@
   }
 }
 
+/* Markdown excerpts are prose, so they wrap instead of scrolling sideways on a phone. */
+.expressive-code pre[data-language="md"] .ec-line .code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.expressive-code pre[data-language="md"] > code {
+  min-width: 0;
+}
+
 /* A folded range's summary line. Expressive Code gives it no press state, and `.ec-section` outranks its own rule. */
 .expressive-code .ec-section summary:active {
   color: var(--color-foreground);
