@@ -23,6 +23,8 @@ it. If the prose already makes the point, skip the figure.
 | what sits in which slot                      | an HTML grid                                   | the page table (teaching)                     |
 | what changes if you change one thing         | radio buttons, no script                       | the retry (showcase)                          |
 | a question worth guessing at                 | a disclosure, no script                        | the prediction (showcase)                     |
+| what one change sets off                     | checkboxes and CSS transitions, no script      | the page table (teaching)                     |
+| who asks whom, and what comes back           | a custom element that sends dots along arrows  | the shared count (Durable Objects intro)      |
 
 "Showcase" is the page above; "hindsight" is `give-your-agents-hindsight` and
 "teaching" is `teaching-an-agent-to-teach-me`, each with its own `figures.tsx`.
@@ -71,6 +73,13 @@ HTML figures use Tailwind classes and the theme's colours (`border`, `bg-muted`,
   it off when the words inside should be read, and never put controls under it.
 - **Interaction has to teach something** the still figure can't. It works without
   JavaScript, and what shows first makes sense alone.
+- **Motion shows cause and effect,** and only after the reader does something. Start each
+  part as the one before it ends, keep a chain under a second, and undo it faster.
+  Put transitions under `prefers-reduced-motion: no-preference`, so without them the
+  figure goes straight to its end state.
+- **A figure that needs a script,** or one in a `.md` post, is a custom element in
+  `src/components/content-elements/`. It can still draw with `sketch`: the shared count
+  lays a second SVG over the still drawing for the parts that change.
 
 In `.mdx`, `{` and `<` in prose are code: put them in backticks or write `&lt;`.
 
