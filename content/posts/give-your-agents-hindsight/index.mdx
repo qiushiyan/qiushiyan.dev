@@ -10,19 +10,11 @@ tags:
 
 import { CheckRuns, ContextSources, ModelAndContext, TestTimeline } from "./figures";
 
-I have a CLI called [Envoy](https://github.com/qiushiyan/envoy) that lets one agent talk to another model headlessly, in the same harness or across harnesses. Think of it as a basic implementation of an agent swarm, example use cases include having opus model talk to fable for system design advices before implementation or having GPT 6.3 Astra review the work from Neon in antigravity. 
+I have a CLI called [Envoy](https://github.com/qiushiyan/envoy) that lets one agent talk to another model headlessly, in the same harness or across harnesses. Think of it as a basic implementation of an agent swarm. For example, I can have Opus ask Fable for system design advice before implementation, or have GPT 6.3 Astra review the work from Neon in Antigravity.
 
-I had a feeling that agents were relearning how to use envoy every time, so I started a new claude code session, asked it to go through two weeks of my session history and check how agents have been using the envoy CLI.
+I had a feeling that some of my code reviews never actually ran, so I started a new Claude Code session, and asked it to go through my session history and check how agents have been using the Envoy CLI.
 
-There wasn't a single usage error. But in 81 of 108 runs, the agent looked up the instructions before it started a review.
-
-There was another problem I didn't know about. Envoy kept track of each review in a file with a random name. An agent would start the review in one shell command, and by the next command it no longer knew what the file was called.
-
-Agents had come up with several ways to get it back. Some just took the newest file, which could have belonged to a different review.
-
-The agent's first idea was to improve the instructions. I asked if we could delete the manual instead, because I only ever do two things with Envoy: ask one agent, or ask several.
-
-So now there is one command to start a review, and the review skill shows it. The agent picks a name for the review, like `review-r1`, and uses the same name to get the result:
+It turned out to be about names. Every review needs one, so the agent can ask for the result later:
 
 ```bash
 envoy run review-r1 --with codex \
@@ -30,11 +22,19 @@ envoy run review-r1 --with codex \
 envoy collect review-r1
 ```
 
+My review skill tells agents to use `review-r1`, so different sessions kept picking the same name. If an earlier session in the same project had already used it, Envoy showed an error and didn't start the review.
+
+I was worried that agents would sit there for 20 minutes, waiting for a review that never started. They didn't. In nine days, eleven sessions had run into this error, and every one of them found a way around it, usually by making up another name like `review-r3`, and carried on.
+
+One of them nearly got it wrong. The way it ran the command hid the error, so it looked like the review had finished. The agent asked for the result of `review-r1`, and Envoy gave it one: a review of completely different code, from nine days earlier. Luckily the agent noticed, and started again with a new name.
+
+I could have added a line about names to the review skill, but I asked the agent to change Envoy instead. Now an agent can use any name it likes, even one that has been used before, and Envoy works out which review it means. The agent doesn't need to know that names can clash at all.
+
 This is what worries me about agents working around problems. They're so good at it that you don't notice. The work gets done, just with more tokens and less attention left for the thing you asked for. And the next session starts from zero and does it all again.
 
 ## What counts as context
 
-Most of us don't need to care about things like speculative decoding, and a language model can stay a black box. What we can work on is what goes in with it:
+Most of us use language models as a black box, and don't need to know how things like speculative decoding work. What we can change is the context we give the model:
 
 <ModelAndContext />
 
@@ -42,17 +42,17 @@ Context can mean many things. The prompt, `CLAUDE.md` and your code are the obvi
 
 <ContextSources />
 
-Getting all of this right is what I mean by preparing agents for success.
+When I talk about preparing agents for success, I mean getting all of these right, not just the prompt.
 
 ### Why a tool is context too
 
-A document is there to be read, so of course it's context. A CLI is a program, and the agent only runs it. Why would that count?
+It's easy to see why a document is context, because the agent reads it. But a CLI is a program that the agent runs, so why would that count?
 
 One reason is that the model never sees the program. It sees the description, the help page, and whatever gets printed. For the model, that text is the tool.
 
-The other reason is that a tool changes how an agent thinks about a problem, because it plans around what the tool can do. Take the 81 of 108 at the top of this post. That number came from [Obelisk](https://github.com/tommy0103/obelisk), which puts all my sessions in a database and lets an agent query them with a script. No search command has an option for "did it read the instructions between my request and the first review?", so the agent wrote a script that checked.
+The other reason is that a tool changes how an agent thinks about a problem, because it plans around what the tool can do. Take the eleven sessions at the top of this post. I found them with [Obelisk](https://github.com/tommy0103/obelisk), which puts all my sessions in a database and lets an agent query them with a script. No search command has an option for "what did the agent do after Envoy refused the name?", so the agent wrote a script that found each error and listed what happened next.
 
-If all it had was a search box, I think it would have searched for errors, found none, and told me everything was fine.
+If all it had was a search box, I think it would have found the error messages and stopped there. It would have missed the old review, because that command looked like it had worked.
 
 ### What makes a tool easy for an agent
 
@@ -66,13 +66,13 @@ gwt create -n my-branch
 
 The second is that agents can combine it in ways I didn't plan for. This is the old Unix philosophy: write small programs that do one thing well and work together. `grep` and `sort` know nothing about each other, but you can pipe one into the other and get something neither was built for.
 
-It's tempting to do the opposite. I see agents do something often, so I add a command for exactly that. Then the next session needs something slightly different, and the command is in the way.
+I'm often tempted to do the opposite. When I see agents do the same thing many times, I want to add a command for exactly that. Then the next session needs something slightly different, and the command can't do it.
 
 Code mode takes the same idea further. The tool gives the agent a few functions, and the agent writes a script to put them together. Obelisk works this way. Cloudflare [makes the case](https://blog.cloudflare.com/code-mode/) that models are better at writing code than at calling tools, because they have seen a lot of real code and not many tool calls.
 
 It matches what I see. Obelisk has ready-made functions for common searches, but in about 1,500 scripts on my laptop, nine out of ten wrote their own SQL.
 
-Not everything should work like this. I only do two things with Envoy, so one command is enough. With Obelisk, I don't know what I'll ask next.
+Not every tool should work like this. I only ever do two things with Envoy, ask one agent or ask several, so one command is enough. With Obelisk, I don't know what I'll ask next.
 
 ### What agents expect
 
@@ -86,7 +86,7 @@ obelisk --query --help
 
 It crashed, because Obelisk took `--help` for the name of a file. There is a help function, but you call it from inside a script, and the help page doesn't mention it. All three asked for that to be fixed.
 
-That took two minutes, and it's about as close to an agent's intuition as I can get. If one agent makes a wrong guess, it may be chance. If three make the same one, the tool should probably do what they guessed.
+The whole test took two minutes, and it's about as close to an agent's intuition as I can get. If one agent makes a wrong guess, it may be chance. If three make the same one, the tool should probably do what they guessed.
 
 This is what I asked them, more or less:
 
@@ -102,9 +102,9 @@ A blank session only shows the first few minutes with a tool. For the rest I go 
 
 ## Looking back
 
-Most of us write all of this by guessing what an agent will need, and then rarely check. Our past sessions have the commands that failed, the detours, and every time you had to repeat yourself.
+Most of us write our prompts, skills and tools by guessing what an agent will need, and rarely go back to check whether we were right. But the answer is in our session history: the commands that failed, the detours, and every time you had to repeat yourself.
 
-So I've made a ritual of asking agents to read them. I have a skill for it called [improve-tool](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/improve-tool/SKILL.md), and I use it on my CLIs, my code review process, my notes, and the skill itself.
+So I've made a ritual of starting a new session and asking the agent to read my past ones. I have a skill for it called [improve-tool](https://github.com/qiushiyan/dotfiles/blob/main/claude/.claude/skills/improve-tool/SKILL.md), and I use it on my CLIs, my code review process, my notes, and the skill itself.
 
 ## What to ask
 
@@ -123,7 +123,7 @@ The last one is about me. I had agents read my daily prompts and tell me about h
 
 Once you know what's wrong, it's tempting to add another line to the instructions. One developer [had Claude read a month of their messages](https://barazany.dev/blog/mining-claude-history-ultracode), and their `CLAUDE.md` went from 2 lines to 23 rules.
 
-I try to add a rule last. It costs context in every session, and agents may not follow it anyway. I ask these questions first:
+For me, adding a rule is the last thing to try. The agent has to read it in every session, and may not follow it anyway. So I ask these questions first:
 
 <my-steps>
 
@@ -137,7 +137,7 @@ An agent studied the sessions and designed a smarter way to pick. I asked, "What
 
 Another tool waits for tests and code review, then tells the agent what to fix. In one session a test failed while the review was still running. The tool said to wait, but the agent read the log and fixed the test anyway.
 
-The agent was right, so I changed the tool. Now it passes on the first failure.
+The agent was right, so I changed the tool. Now it tells the agent about the first failure right away, even if the review is still running.
 
 <TestTimeline />
 
@@ -153,13 +153,17 @@ Sometimes I just haven't explained what I want clearly enough. Anthropic's [prom
 
 ## Look again
 
-A fix is also a guess. An agent once studied four failures and wrote a rule to catch them. When a second agent tried the rule on the same four, it caught two.
+A fix is also a guess. The names in Envoy were a fix too.
 
-So I go back after a change too. With Envoy, agents went from looking up the instructions in three out of four runs to fewer than one in five. But they still took about two minutes to get started, the same as before. That includes writing the request for the reviewer, so I don't know how much time the simpler command saved.
+Before that, Envoy kept track of each review in a file with a random name. An agent would start the review in one shell command, and by the next command it no longer knew what the file was called. Some agents just took the newest file, which could have belonged to a different review.
 
-You can also test a change before you rely on it. If you have two versions of a skill, you can't tell which one works better by reading them. You need some kind of harness that gives both versions the same task, a few times each, in fresh sessions.
+So I let agents pick a name themselves, and made Envoy refuse any name that was already taken, so that no one would end up with the wrong review. Nine days later, that was exactly how an agent ended up with the wrong review.
 
-I built one for myself, and it has surprised me. improve-tool used to tell the agent to check its own writing before it finished. It almost never did, and a stronger sentence didn't help. Giving the check to a second agent did:
+So I go back after a change too. For this post, I asked an agent to check Envoy again. In the three months since the second fix, only three sessions have been refused a name, because another review with the same name was still running or hadn't been read yet.
+
+You can also test a change before you rely on it. If you have two versions of a skill, you can't tell which one works better by reading them. You have to give both versions the same task, a few times each, in fresh sessions, and compare what the agents do.
+
+I built a small harness that does this for me, and it has surprised me. improve-tool used to tell the agent to check its own writing before it finished. It almost never did, and a stronger sentence didn't help. Giving the check to a second agent did:
 
 <CheckRuns />
 
@@ -183,7 +187,7 @@ Then tell me what you would change, starting with what we could remove. Try each
 
 The logs can mislead an agent. One of mine counted 85 shell commands that it thought I had to approve by hand, and it changed a skill to avoid them. But I run Claude Code with permission checks turned off. I had never approved any of them.
 
-Hamel Husain, who teaches people how to test AI products, says to [build the list of problems from human review](https://hamel.dev/notes/llm/ai-product-engineering/evals-error-analysis.html) instead of asking a model to invent one. I still let agents do the reading, because there's far too much of it for me. But I'm the one who says what counts as a problem.
+[Hamel Husain](https://hamel.dev) says to [build the list of problems from human review](https://hamel.dev/notes/llm/ai-product-engineering/evals-error-analysis.html) instead of asking a model to invent one. I still let agents do the reading, because there's far too much of it for me. But I'm the one who says what counts as a problem.
 
 Claude Code deletes sessions after 30 days by default. If you want to look further back, raise `cleanupPeriodDays` in your settings.
 
