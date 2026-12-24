@@ -1,10 +1,11 @@
 ---
 /*
-  Marks the section the reader is in, in every table of contents on the page:
+  Keeps every table of contents on the page at the section the reader is in,
+  with the marks (toc-marks.astro) and the strip (toc-strip.astro):
   the last heading whose top has passed the nav, or the last heading once the
-  page is scrolled to the end. Reading positions on every scroll (not an
-  IntersectionObserver band) keeps it right after jumps, deep links and
-  scrolling up.
+  page is scrolled to the end. The introduction, before any heading, marks
+  none. Reading positions on every scroll (not an IntersectionObserver band)
+  keeps it right after jumps, deep links and scrolling up.
 */
 ---
 
@@ -29,19 +30,36 @@
     let frame = 0;
     let active: string | undefined;
 
+    const marks = [...document.querySelectorAll<HTMLElement>("[data-toc-mark]")];
+    const name = document.querySelector<HTMLElement>("[data-toc-name]");
+    const section = document.querySelector<HTMLElement>("[data-toc-section]");
+    const count = document.querySelector<HTMLElement>("[data-toc-count]");
+    /** The section's name beside its mark and in the strip. In the introduction, -1, they name what they open. */
+    const show = (index: number) => {
+      marks.forEach((mark, i) => mark.toggleAttribute("data-current", i === index));
+      const text = links[index]?.textContent?.trim();
+      if (name) {
+        name.textContent = text ?? "On this page";
+        name.style.insetBlockStart = `${marks[Math.max(index, 0)].offsetTop + 1}px`;
+      }
+      if (section) section.textContent = text ?? section.dataset.tocSection!;
+      if (count) count.textContent = text ? `${index + 1} / ${slugs.length}` : "";
+    };
+
     const update = () => {
       frame = 0;
       const atBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 2;
-      let current = headings[0];
+      let current: HTMLElement | undefined;
       for (const heading of headings) {
         if (heading.getBoundingClientRect().top - offset > 0) break;
         current = heading;
       }
-      const next = atBottom ? headings[headings.length - 1].id : current.id;
+      const next = atBottom ? headings[headings.length - 1].id : current?.id;
       if (next === active) return;
       active = next;
+      show(next ? slugs.indexOf(next) : -1);
       for (const link of links) {
         if (link.dataset.tocLink === active) {
           link.setAttribute("aria-current", "location");

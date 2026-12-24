@@ -1,0 +1,178 @@
+---
+import ArticleToc from "./article-toc.astro";
+
+/*
+  The table of contents from 80rem: one mark per heading at the page's edge,
+  the current section's name beside its mark, and the full list in a panel
+  that opens under the pointer or keyboard focus. toc-script.astro keeps the
+  marks and the name current. It comes before the article in the page, so Tab
+  reaches the sections before the first code block.
+*/
+type Props = { headings: { slug: string; depth: number; html: string }[] };
+const { headings } = Astro.props;
+---
+
+{headings.length > 0 && (
+  <div class="toc-marks font-label" data-toc-marks>
+    <div class="marks" aria-hidden="true">
+      {headings.map((heading) => (
+        <span data-toc-mark data-depth={heading.depth} />
+      ))}
+    </div>
+    <span class="name" data-toc-name aria-hidden="true">On this page</span>
+    <nav class="panel" aria-label="On this page">
+      <ArticleToc headings={headings} itemClass="py-1.5" />
+    </nav>
+  </div>
+)}
+
+<script>
+  import { centerCurrent } from "@/lib/center-current";
+
+  const root = document.querySelector<HTMLElement>("[data-toc-marks]");
+  if (root) {
+    const panel = root.querySelector("nav")!;
+    const open = (on: boolean) => {
+      if (on) centerCurrent(panel);
+      root.toggleAttribute("data-open", on);
+    };
+    root.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "mouse") open(true);
+    });
+    root.addEventListener("pointerleave", () => open(false));
+    addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      open(false);
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && root.contains(focused)) focused.blur();
+    });
+    // A followed link would hold focus, and with it the panel, open.
+    panel.addEventListener("click", (event) => {
+      (event.target as Element).closest("a")?.blur();
+    });
+
+    // Notes and wide blocks share the margin with the name while they pass the marks.
+    const passing = new Set<Element>();
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries)
+          passing[isIntersecting ? "add" : "delete"](target);
+        root.toggleAttribute("data-crowded", passing.size > 0);
+      },
+      { rootMargin: "-25% 0px" }
+    );
+    document
+      .querySelectorAll(
+        ".article-body > :is(.column-margin, .wider, .column-body-outset)"
+      )
+      .forEach((block) => watch.observe(block));
+  }
+</script>
+
+<style>
+  .toc-marks {
+    display: none;
+    position: fixed;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    translate: 0 -50%;
+    z-index: 30;
+    /* The whole strip opens the panel, so nobody has to hit a 2px line. */
+    padding: 1rem 1.25rem 1rem 0.75rem;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+  }
+
+  /* A finger can't hover, so a wide touch screen keeps the nav's contents button instead of the panel. */
+  @media (width >= 80rem) {
+    .toc-marks {
+      display: block;
+    }
+
+    @media (hover: none) {
+      .toc-marks {
+        pointer-events: none;
+      }
+    }
+  }
+
+  .marks {
+    display: grid;
+    justify-items: end;
+    gap: clamp(0.25rem, 1.2dvh, 0.625rem);
+    transition: opacity 150ms ease;
+
+    & span {
+      transition: background-color 150ms ease;
+      border-radius: 1px;
+      background: color-mix(in oklab, var(--color-muted-foreground) 45%, transparent);
+      width: 1.25rem;
+      height: 2px;
+    }
+
+    & span[data-depth="3"] {
+      width: 0.75rem;
+    }
+
+    & span[data-current] {
+      background: var(--color-primary);
+    }
+  }
+
+  /* Level with the first mark until toc-script.astro moves it. */
+  .name {
+    position: absolute;
+    inset-block-start: calc(1rem + 1px);
+    inset-inline-end: 3.25rem;
+    translate: 0 -50%;
+    transition: opacity 150ms ease;
+    width: max-content;
+    max-width: 11rem;
+    color: var(--color-muted-foreground);
+    text-align: end;
+    text-wrap: balance;
+  }
+
+  .panel {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0.75rem;
+    translate: 0.5rem -50%;
+    opacity: 0;
+    transition:
+      opacity 120ms ease,
+      translate 180ms var(--expo-out);
+    box-shadow: var(--elevation-popover);
+    border-radius: var(--radius);
+    background: var(--color-popover);
+    padding: 0.75rem;
+    width: 17rem;
+    max-height: calc(100dvh - 8rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    pointer-events: none;
+  }
+
+  .toc-marks:is(:focus-within, [data-open]) {
+    & .panel {
+      translate: 0 -50%;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    & :is(.marks, .name) {
+      opacity: 0;
+    }
+  }
+
+  .toc-marks[data-crowded] .name {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel {
+      translate: 0 -50%;
+      transition: opacity 120ms ease;
+    }
+  }
+</style>

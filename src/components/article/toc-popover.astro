@@ -8,13 +8,13 @@ type Props = { headings: { slug: string; depth: number; html: string }[] };
 const { headings } = Astro.props;
 ---
 
-{/* The table of contents below 80rem, where there is no room for the rail: a native popover from the nav. */}
+{/* The table of contents below 80rem, and at any width by touch, which can't open the marks: a native popover from the nav. */}
 {headings.length > 0 && (
   <>
     <NavIconButton
       aria-label="On this page"
       popovertarget="toc-popover"
-      class="xl:hidden"
+      class="toc-button"
     >
       <TableOfContents aria-hidden="true" stroke-width={1.5} class="size-5" />
     </NavIconButton>
@@ -34,10 +34,27 @@ const { headings } = Astro.props;
 )}
 
 <script>
+  import { centerCurrent } from "@/lib/center-current";
+
+  const popover = document.getElementById("toc-popover");
+
+  // A long list opens at the reader's section, not at its top.
+  popover?.addEventListener("toggle", (event) => {
+    if (event.newState === "open") centerCurrent(popover.querySelector("nav")!);
+  });
+
   // Jumping to a section closes the popover and leaves focus at the section.
-  document.getElementById("toc-popover")?.addEventListener("click", (event) => {
+  popover?.addEventListener("click", (event) => {
     if ((event.target as Element).closest("a")) {
       (event.currentTarget as HTMLElement).hidePopover();
     }
   });
 </script>
+
+<style>
+  @media (width >= 80rem) and (hover: hover) {
+    :global(.toc-button) {
+      display: none;
+    }
+  }
+</style>

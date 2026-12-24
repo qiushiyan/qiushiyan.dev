@@ -14,23 +14,23 @@
 
 .article {
   /*
-    The site's text column, so a post keeps the home page's edges. At 17px that
-    is about 70 characters a line; `65ch` would be ~86, because Geist's zero,
-    which `ch` measures, is wider than its average letter. Code wider than
-    this leaves the column (below).
+    The site's text column, so every page shares its left edge: about 73
+    characters a line. Code keeps the column too, and scrolls sideways when a
+    line is longer.
   */
-  --measure: 36rem;
+  --measure: 43rem;
+  --size: 1.175rem;
   /* One line of body text, the unit of the rhythm below. */
-  --line: 1.6rem;
+  --line: calc(var(--size) * 1.55);
   container-type: inline-size;
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: var(--size);
+  line-height: 1.55;
+  font-family: var(--font-serif);
 }
 
 @media (width >= 40rem) {
   .article {
-    --line: 1.7rem;
-    font-size: 1.0625rem;
+    --size: 1.25rem;
   }
 }
 
@@ -40,16 +40,44 @@
   width: min(var(--measure), 100% - 2rem);
 }
 
+/* The title and its lead. The serif has a finer cut at these sizes, so they stay light. */
+.article-opening {
+  display: grid;
+  gap: 1.25rem;
+  padding-block-start: 3rem;
+
+  & h1 {
+    font-weight: 500;
+    font-size: 2.375rem;
+    line-height: 1.1;
+    letter-spacing: -0.022em;
+  }
+
+  & > div {
+    color: var(--color-muted-foreground);
+    font-size: 1.25rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+}
+
 /*
-  Metadata under a title. Each dot hangs in the gap before its item and the row
-  clips its own edge, so a line that wraps never opens with a dot.
+  Metadata, the line under a title. Each dot hangs in the gap before its item
+  and the row clips its own edge, so a line that wraps never opens with a dot.
 */
 .article-meta {
   --gap: 1.25em;
   display: flex;
   flex-wrap: wrap;
   column-gap: var(--gap);
+  margin-block: 1.75rem 2.25rem;
+  border-block-end: 1px solid var(--color-border);
+  padding-block-end: 1.25rem;
   overflow: clip;
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-family: var(--font-label);
 
   & > * {
     position: relative;
@@ -63,43 +91,23 @@
   }
 }
 
-/*
-  The details and the table of contents, in that order. Below 80rem this is
-  the line under the title; from there it is the rail left of the column,
-  starting level with the title. Only the contents stick, so they keep the
-  rail's full height.
-*/
-.article-rail {
-  margin-block: 0.75rem 2rem;
-}
-
 @media (width >= 40rem) {
-  .article-rail {
-    margin-block-end: 2.5rem;
-  }
-}
-
-@media (width >= 80rem) {
-  .article-rail {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-start: 0;
-    margin: 0;
+  .article-opening {
     padding-block-start: 5rem;
-    width: calc((100% - var(--measure)) / 2 - 3rem);
+
+    & h1 {
+      font-size: 3.5rem;
+      line-height: 1.04;
+    }
+
+    & > div {
+      font-size: 1.4375rem;
+      line-height: 1.4;
+    }
   }
 
   .article-meta {
-    flex-direction: column;
-    margin-block-end: 2rem;
-    margin-inline-start: auto;
-    width: 100%;
-    max-width: 14rem;
-    line-height: 1.5rem;
-
-    & > :not(:empty)::before {
-      content: none;
-    }
+    margin-block: 2.25rem 3rem;
   }
 }
 
@@ -108,7 +116,7 @@
   display: flow-root;
 
   & > :is(p, ul, ol, blockquote) {
-    margin-block: 0 var(--line);
+    margin-block: 0 calc(var(--line) * 0.85);
   }
 
   & :is(li, li > p) {
@@ -116,15 +124,39 @@
   }
 
   & h2 {
-    margin-block: calc(var(--line) * 2) calc(var(--line) / 2);
-    font-size: 1.25rem;
-    line-height: 1.3;
+    margin-block: calc(var(--line) * 2.5) calc(var(--line) / 2);
+    font-weight: 500;
+    font-size: 1.875rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
   }
 
   & h3 {
-    margin-block: calc(var(--line) * 1.5) calc(var(--line) / 4);
-    font-size: 1.0625rem;
-    line-height: 1.35;
+    margin-block: calc(var(--line) * 1.6) calc(var(--line) / 4);
+    font-weight: 600;
+    font-size: 1.4375rem;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+  }
+
+  & h4 {
+    font-weight: 600;
+  }
+
+  & blockquote {
+    border: 0;
+    padding-inline-start: 1.5rem;
+    font-size: 1.125em;
+  }
+
+  /* Figures, tables and their captions are read in pieces, like the nav's labels. */
+  & :is(figure, table) {
+    font-family: var(--font-label);
+  }
+
+  /* The serif's lowercase is small: at the usual 0.875em, code towers over the words beside it. */
+  & :not(pre) > code {
+    font-size: 0.8em;
   }
 
   & > :first-child {
@@ -133,6 +165,13 @@
 
   & > :last-child {
     margin-block-end: 0;
+  }
+}
+
+/* Headings land clear of the section strip (toc-strip.astro). */
+@media (width < 80rem) {
+  .article-body :is(h2, h3) {
+    scroll-margin-block-start: 1.25rem;
   }
 }
 
@@ -151,7 +190,7 @@
   }
 }
 
-/* Below 80rem a margin note is an inline aside, so it stays visible on phones. */
+/* An inline aside until the margin can hold it with its code, so it stays visible everywhere. */
 .column-margin {
   margin-block: 1.5em;
   border-inline-start: 2px solid var(--color-border);
@@ -168,24 +207,23 @@
   }
 }
 
-/* Code leaves the column to stop lines scrolling: both ways here, rightwards beside the rail. */
-@media (width >= 48rem) {
-  .article-body > :is(.expressive-code, code-switcher, .code-figure) {
-    --code-width: min(46rem, 100cqi - 2rem);
-    clear: right;
-    margin-inline: calc((100% - var(--code-width)) / 2);
-    width: var(--code-width);
+/* Wide blocks grow both ways, short of the nav on one side and the section marks on the other. */
+@media (width >= 80rem) {
+  .article-body > :is(.wider, .column-body-outset) {
+    --wide: min(60rem, 100cqi - 8rem);
+    clear: both;
+    margin-inline: calc((100% - var(--wide)) / 2);
   }
 }
 
-@media (width >= 80rem) {
+@media (width >= 88rem) {
   /*
     The note floats into the right-hand track at the point it appears in
     the text. `100%` is the column, `100cqi` the page, so the track is half
-    their difference, less a 3rem gap and a 2rem page edge.
+    their difference, less a 3rem gap and 3rem for the section marks.
   */
   .article-body > .column-margin {
-    --note-width: min(18rem, (100cqi - 100%) / 2 - 5rem);
+    --note-width: min(18rem, (100cqi - 100%) / 2 - 6rem);
     float: right;
     clear: right;
     margin-inline-end: calc(-1 * (var(--note-width) + 3rem));
@@ -194,24 +232,10 @@
     padding: 0;
     width: var(--note-width);
 
-    /* Code in a ~15rem track: one size down, so JSON examples fit. */
-    & pre {
-      font-size: 0.75rem;
-      line-height: 1.25rem;
+    /* A size down, so JSON examples fit. */
+    & .expressive-code {
+      --ec-codeFontSize: 0.75rem;
+      --ec-codeLineHt: 1.2rem;
     }
-  }
-
-  .article-body > :is(.expressive-code, code-switcher, .code-figure) {
-    --code-width: min(46rem, var(--measure) + (100cqi - var(--measure)) / 2 - 2rem);
-    margin-inline: 0 calc(100% - var(--code-width));
-  }
-
-  /*
-    Wide blocks grow into the right-hand track only: the left one holds the
-    sticky table of contents, which a centred breakout would scroll under.
-  */
-  .article-body > :is(.wider, .column-body-outset) {
-    clear: both;
-    margin-inline-end: max((100% - 100cqi) / 2 + 2rem, 100% - 72rem);
   }
 }

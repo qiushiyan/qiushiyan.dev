@@ -1,5 +1,6 @@
 ---
-import IndexListGroup from "@/components/lists/index-list-group.astro";
+import ContentsGroup from "@/components/lists/contents-group.astro";
+import ContentsRow from "@/components/lists/contents-row.astro";
 import PageLayout from "@/layouts/page-layout.astro";
 import { getRecipes, groupRecipes } from "@/lib/content/recipes";
 import { routes } from "@/lib/navigation";
@@ -16,13 +17,14 @@ const groups = groupRecipes(await getRecipes());
   lead={description}
 >
   {groups.map(({ label, recipes }) => (
-    <IndexListGroup
-      label={label}
-      items={recipes.map((recipe) => ({
-        href: routes.recipe(recipe.data.group, recipe.data.slug),
-        title: recipe.data.title,
-        viewTransitionName: `recipe-${recipe.data.slug}`,
-      }))}
-    />
+    <ContentsGroup label={label}>
+      {recipes.map((recipe) => (
+        <ContentsRow
+          href={routes.recipe(recipe.data.group, recipe.data.slug)}
+          title={recipe.data.title}
+          viewTransitionName={`recipe-${recipe.data.slug}`}
+        />
+      ))}
+    </ContentsGroup>
   ))}
 </PageLayout>

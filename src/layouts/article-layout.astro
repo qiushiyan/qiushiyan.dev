@@ -5,8 +5,7 @@ import "@/styles/article.css";
 import "@/styles/content.css";
 
 import TocPopover from "@/components/article/toc-popover.astro";
-import TocRail from "@/components/article/toc-rail.astro";
-import TocScript from "@/components/article/toc-script.astro";
+import Toc from "@/components/article/toc.astro";
 import ViewCount from "@/components/article/view-count.astro";
 import ContentElements from "@/components/content-elements/content-elements.astro";
 import { pipelineFrontmatter } from "@/lib/content/articles";
@@ -17,9 +16,8 @@ import BaseLayout from "./base-layout.astro";
 import type { Article } from "@/lib/content/articles";
 
 /*
-  A post or note page: the title and lead, the details and table of contents
-  (a rail at 80rem and up, a line and a nav popover below), the rendered
-  Markdown and a footer slot. Only the article body is indexed for site search.
+  A post or note page: the table of contents (toc.astro), the title and lead,
+  a line of details, the rendered Markdown and a footer slot. Only the article body is indexed for site search.
 */
 type Props = {
   entry: Article;
@@ -66,51 +64,43 @@ const tags = entry.collection === "posts" ? entry.data.tags : undefined;
 >
   <slot name="head" slot="head" />
   <TocPopover slot="nav-controls" headings={headings} />
+  <Toc headings={headings} title={entry.data.title} />
   <main id={MAIN_CONTENT_ID} class="pb-24">
     <div class:list={["article", proseClasses]}>
-      <div class="relative">
-        <header class="article-column not-prose grid gap-1 pt-12 sm:pt-20 xl:pb-10">
-          <h1
-            class="text-2xl/tight font-semibold tracking-tight"
-            style={{ viewTransitionName: `${kind}-${entry.id}` }}
-            data-pagefind-meta="title"
-          >
-            {entry.data.title}
-          </h1>
-          {lead && (
-            <div
-              class="leading-normal text-muted-foreground"
-              set:html={lead}
-            />
-          )}
-        </header>
-        <div class="article-column article-rail not-prose">
-          <p class="article-meta text-sm text-muted-foreground">
-            {entry.data.draft && (
-              <span class="font-medium text-foreground">Draft</span>
-            )}
-            <time datetime={date}>{formatDate(date)}</time>
-            {showReadingTime && <span>{readingTime} min read</span>}
-            {updated && (
-              <span>
-                Updated <time datetime={updated}>{formatDate(updated)}</time>
-              </span>
-            )}
-            {showViewCount && <ViewCount slug={entry.id} />}
-          </p>
-          <TocRail headings={headings} />
-        </div>
-        <article
-          class="article-column article-body"
-          data-pagefind-body
-          data-pagefind-filter={`type:${kind}`}
+      <header class="article-column article-opening not-prose">
+        <h1
+          data-article-title
+          style={{ viewTransitionName: `${kind}-${entry.id}` }}
+          data-pagefind-meta="title"
         >
-          <Content />
-        </article>
-      </div>
+          {entry.data.title}
+        </h1>
+        {lead && (
+          <div set:html={lead} />
+        )}
+      </header>
+      <p class="article-column article-meta not-prose">
+        {entry.data.draft && (
+          <span class="font-medium text-foreground">Draft</span>
+        )}
+        <time datetime={date}>{formatDate(date)}</time>
+        {showReadingTime && <span>{readingTime} min read</span>}
+        {updated && (
+          <span>
+            Updated <time datetime={updated}>{formatDate(updated)}</time>
+          </span>
+        )}
+        {showViewCount && <ViewCount slug={entry.id} />}
+      </p>
+      <article
+        class="article-column article-body"
+        data-pagefind-body
+        data-pagefind-filter={`type:${kind}`}
+      >
+        <Content />
+      </article>
       <slot name="footer" />
     </div>
   </main>
   <ContentElements names={elements} />
-  <TocScript />
 </BaseLayout>

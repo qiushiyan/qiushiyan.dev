@@ -35,12 +35,16 @@
   --color-primary: oklch(0.5863 0.1366 241.18);
   --color-accent: oklch(0.9676 0.007 247.9);
   --color-destructive: oklch(0.525 0.2106 19.24);
+  /* The heavy line that opens a code block. */
+  --color-rule: color-mix(in oklab, var(--color-foreground) 70%, var(--color-background));
   /* Focus outlines stay neutral: the foreground colour, never the accent. */
   --color-ring: var(--color-foreground);
 }
 
 /* The font variables come from Astro's Fonts API (`fonts` in astro.config.ts, rendered by <Font>). */
 @theme inline {
+  /* Text and titles are set in the serif; the sans is for controls, figures and tables. */
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
   --font-sans:
     var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
     "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -48,9 +52,24 @@
     var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
     "Liberation Mono", "Courier New", monospace;
 
-  /* The site's text column: 36rem of text plus its gutters, shared by the nav and every
-     page. Articles set the same 36rem as `--measure` in article.css; change both. */
-  --container-column: 38rem;
+  /* The nav, dates and small labels. Newsreader here needs those sizes up by about an eighth. */
+  --font-label: var(--font-sans);
+
+  /*
+    The serif's sizes outside articles. Its lowercase is small, so each is about
+    a sixth larger than the sans size it reads as.
+  */
+  --text-entry: 1.3125rem;
+  --text-entry--line-height: 1.3;
+  --text-entry--letter-spacing: -0.006em;
+  --text-intro: 1.1875rem;
+  --text-intro--line-height: 1.7;
+  --text-aside: 1.0625rem;
+  --text-aside--line-height: 1.5;
+
+  /* The site's text column: 43rem of text plus its gutters, shared by every page. Articles set
+     the same 43rem as `--measure` in article.css, and the side nav hangs off it; change all three. */
+  --container-column: 45rem;
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -168,13 +187,9 @@
     font-family: var(--font-mono);
   }
 
-  /* Highlighted inline code outside prose (descriptions in lists and headers) keeps the chip. */
+  /* Inline code outside prose, in descriptions: at the serif's lowercase height, as in article.css. */
   .code-inline {
-    box-decoration-break: clone;
-    border-radius: calc(var(--radius) - 4px);
-    background: var(--color-muted);
-    padding: 0.15em 0.3em;
-    font-size: 0.875em;
+    font-size: 0.8em;
   }
 }
 
@@ -205,7 +220,7 @@
 }
 
 /*
-  Rows of a title and a muted detail, on the home page and under a post. A
+  Rows of a title and a muted detail, in every list and under a post. A
   finger can tap anywhere in a row. A mouse gets the title alone, at the row's
   full height, so the underline always appears under the pointer and moves
   from title to title without a gap.
@@ -275,6 +290,22 @@
       margin-inline-end: 0.75rem;
       position-area: block-end span-inline-start;
     }
+  }
+}
+
+/*
+  From 80rem the nav is a column in the left margin (site-nav.astro), except on
+  full-width tool pages. Nothing covers the top of the page then, so anchors
+  stop reserving room, and a popover opens away from the edge.
+*/
+@media (width >= 80rem) {
+  html:has([data-side-nav]) {
+    --nav-height: 0px;
+  }
+
+  [data-side-nav] .nav-popover {
+    margin-inline-end: 0;
+    position-area: block-end span-inline-end;
   }
 }
 

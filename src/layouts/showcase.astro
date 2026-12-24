@@ -3,8 +3,7 @@ import "@/styles/article.css";
 import "@/styles/content.css";
 
 import TocPopover from "@/components/article/toc-popover.astro";
-import TocRail from "@/components/article/toc-rail.astro";
-import TocScript from "@/components/article/toc-script.astro";
+import Toc from "@/components/article/toc.astro";
 import ContentElements from "@/components/content-elements/content-elements.astro";
 import { pipelineFrontmatter } from "@/lib/content/articles";
 import { proseClasses } from "@/lib/prose";
@@ -25,26 +24,20 @@ const { toc, elements } = pipelineFrontmatter(frontmatter);
 
 <BaseLayout title={frontmatter.title} description={frontmatter.description}>
   <TocPopover slot="nav-controls" headings={toc} />
+  <Toc headings={toc} title={frontmatter.title} />
   <main id={MAIN_CONTENT_ID} class="pb-24">
     <div class:list={["article", proseClasses]}>
-      <div class="relative">
-        <header class="article-column not-prose grid gap-1 pt-12 sm:pt-20 xl:pb-10">
-          <h1 class="text-2xl/tight font-semibold tracking-tight">
-            {frontmatter.title}
-          </h1>
-          <p class="leading-normal text-muted-foreground">
-            {frontmatter.description}
-          </p>
-        </header>
-        <div class="article-column article-rail not-prose">
-          <TocRail headings={toc} />
-        </div>
-        <article class="article-column article-body">
-          <Content />
-        </article>
-      </div>
+      <header class="article-column article-opening not-prose">
+        <h1 data-article-title>{frontmatter.title}</h1>
+        <div>{frontmatter.description}</div>
+      </header>
+      <p class="article-column article-meta not-prose">
+        Only in development
+      </p>
+      <article class="article-column article-body">
+        <Content />
+      </article>
     </div>
   </main>
   <ContentElements names={elements} />
-  <TocScript />
 </BaseLayout>

@@ -1,6 +1,7 @@
 ---
 import CodeSwitcher from "./code-switcher.astro";
 import DoCounterExample from "./do-counter-example.astro";
+import ZoomImage from "./zoom-image.astro";
 import type { InteractiveElement } from "@/lib/markdown/elements";
 
 /*
@@ -16,3 +17,4 @@ const names = new Set(Astro.props.names as InteractiveElement[]);
 
 {names.has("code-switcher") && <CodeSwitcher />}
 {names.has("do-counter-example") && <DoCounterExample />}
+{names.has("zoom-image") && <ZoomImage />}

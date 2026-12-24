@@ -1,0 +1,16 @@
+---
+/* A labelled group of rows, on the home, notes and recipes pages. `action` sits at the label's far end. */
+type Props = { label: string };
+const { label } = Astro.props;
+const id = `group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+---
+
+<section aria-labelledby={id} class="mt-12">
+  <div class="flex items-baseline justify-between gap-4">
+    <h2 id={id} class="font-label text-sm/6 text-muted-foreground">{label}</h2>
+    <slot name="action" />
+  </div>
+  <ul class="mt-1.5">
+    <slot />
+  </ul>
+</section>

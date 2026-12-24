@@ -83,7 +83,11 @@ const ogImage = new URL(routes.og(ogCard), siteConfig.url).href;
     {article?.tags?.map((tag) => (
       <meta property="article:tag" content={tag} />
     ))}
-    {/* Only the upright face: preloading the italic costs every page a file it rarely uses. */}
+    {/* Only the upright faces: preloading an italic costs every page a file it rarely uses. Tool pages have no serif text. */}
+    <Font
+      cssVariable="--font-newsreader"
+      preload={!wideNav && [{ style: "normal" }]}
+    />
     <Font cssVariable="--font-geist-sans" preload={[{ style: "normal" }]} />
     <Font cssVariable="--font-jetbrains-mono" />
     <meta name="theme-color" content="#f8fafc" />

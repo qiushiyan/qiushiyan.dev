@@ -6,13 +6,13 @@ import { tailwindCodeTheme } from "./tailwind-code-theme";
   Code and Shiki compute contrast and backgrounds from real colours, so each
   theme carries concrete values instead of CSS variables.
 
-  Every token colour is at least 4.5:1 on the code surface (17), on marked
-  lines, and on the inline-code chip, in both themes.
+  Every token colour is at least 4.5:1 on the page, where code sits, and on
+  marked lines, in both themes.
 */
 
 const light: Record<number, string> = {
-  1: "#5f6f86", // comments (R output lines are comments)
-  2: "#c2410c", // constants, booleans, enums, types, headings
+  1: "#5a6a80", // comments (R output lines are comments)
+  2: "#bd3f0b", // constants, booleans, enums, types, headings
   3: "#314158", // entity names, variable defs
   4: "#1d293d", // foreground
   5: "#9810fa", // functions
@@ -21,7 +21,7 @@ const light: Record<number, string> = {
   8: "#432dd7", // strings, regexp, links
   9: "#c70036", // invalid, errors
   10: "#45556c", // support, property-names
-  11: "#5f6f86", // brackets
+  11: "#5a6a80", // brackets
   17: "#ffffff", // editor bg
   18: "#e2e8f080", // line highlight
   19: "#155dfc1a", // range highlight

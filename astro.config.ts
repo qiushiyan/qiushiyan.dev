@@ -36,6 +36,27 @@ export default defineConfig({
   markdown: { syntaxHighlight: false, processor: markdownProcessor },
   fonts: [
     {
+      // Text and titles. Cut down by scripts/cut-newsreader.sh.
+      provider: fontProviders.local(),
+      name: "Newsreader",
+      cssVariable: "--font-newsreader",
+      fallbacks: ["Georgia", "serif"],
+      options: {
+        variants: [
+          {
+            src: ["./src/assets/fonts/newsreader-roman.woff2"],
+            weight: "400 600",
+            style: "normal",
+          },
+          {
+            src: ["./src/assets/fonts/newsreader-italic.woff2"],
+            weight: "400 600",
+            style: "italic",
+          },
+        ],
+      },
+    },
+    {
       provider: fontProviders.google(),
       name: "Geist",
       cssVariable: "--font-geist-sans",

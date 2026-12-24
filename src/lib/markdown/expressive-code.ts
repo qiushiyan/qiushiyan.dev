@@ -1,6 +1,7 @@
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 
 import { pluginCodeHikeAnnotations } from "./code-annotations";
+import { pluginLanguageLabel } from "./code-language-label";
 import { codeThemeDark, codeThemeLight } from "./code-themes";
 import type { AstroExpressiveCodeOptions } from "astro-expressive-code";
 
@@ -17,32 +18,37 @@ export const expressiveCodeOptions: AstroExpressiveCodeOptions = {
   // The palette is already 4.5:1 or better; don't let Expressive Code shift it.
   minSyntaxHighlightingColorContrast: 0,
   // The annotations plugin hands collapsed ranges to the collapsible plugin, so it comes after it.
-  plugins: [pluginCollapsibleSections(), pluginCodeHikeAnnotations()],
+  plugins: [pluginCollapsibleSections(), pluginCodeHikeAnnotations(), pluginLanguageLabel()],
   // Shell blocks get the plain code frame too, not a terminal window.
   defaultProps: { collapseStyle: "collapsible-start", frame: "code" },
   styleOverrides: {
-    borderRadius: "0.5rem",
+    // Code sits on the page between two lines (content.css), flush with the text, so nothing pads or fills it.
+    // Zeros keep their unit: Expressive Code puts them in calc(), and drops a declaration with a bare 0.
+    borderRadius: "0px",
     borderColor: "var(--color-border)",
     codeFontFamily: "var(--font-mono)",
-    codeFontSize: "0.875rem",
+    codeBackground: "transparent",
+    codeFontSize: "0.9375rem",
     codeLineHeight: "1.5rem",
-    codePaddingBlock: "0.75rem",
-    codePaddingInline: "1rem",
+    codePaddingBlock: "1rem",
+    codePaddingInline: "0px",
     uiFontFamily: "var(--font-mono)",
-    uiFontSize: "0.875rem",
-    // The filename sits in a plain header row on the code surface.
+    uiFontSize: "0.8125rem",
+    uiPaddingInline: "0px",
+    // The filename sits in a plain row under the opening line.
     frames: {
       shadowColor: "transparent",
       frameBoxShadowCssValue: "none",
-      editorTabBarBackground: ({ theme }) => theme.colors["editor.background"],
-      editorActiveTabBackground: ({ theme }) => theme.colors["editor.background"],
+      editorBackground: "transparent",
+      editorTabBarBackground: "transparent",
+      editorActiveTabBackground: "transparent",
       editorActiveTabForeground: "var(--color-muted-foreground)",
       editorActiveTabBorderColor: "transparent",
       editorActiveTabIndicatorTopColor: "transparent",
       editorActiveTabIndicatorBottomColor: "transparent",
       editorTabBarBorderBottomColor: "var(--color-border)",
       editorTabBorderRadius: "0",
-      editorTabsMarginInlineStart: "0.25rem",
+      editorTabsMarginInlineStart: "0px",
     },
     // Folded ranges read as a muted summary line.
     collapsibleSections: {

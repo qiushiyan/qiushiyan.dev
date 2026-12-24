@@ -1,0 +1,20 @@
+---
+import TocMarks from "./toc-marks.astro";
+import TocScript from "./toc-script.astro";
+import TocStrip from "./toc-strip.astro";
+
+/* An article's section navigation, placed before <main>. The nav's button and list are toc-popover.astro. */
+type Props = {
+  headings: { slug: string; depth: number; html: string }[];
+  title: string;
+};
+const { headings, title } = Astro.props;
+---
+
+{headings.length > 0 && (
+  <>
+    <TocMarks headings={headings} />
+    <TocStrip title={title} />
+    <TocScript />
+  </>
+)}

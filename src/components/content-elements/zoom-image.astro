@@ -1,0 +1,64 @@
+---
+/*
+  <zoom-image>: wraps each picture in a post. When the page shows it well
+  under its own size, as a plot is on a phone, a button opens it full size in
+  a dialog that scrolls both ways. Without JavaScript it is just the picture.
+*/
+---
+
+<script>
+  const icon = (paths: string) =>
+    `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+
+  const button = (className: string, label: string, paths: string) => {
+    const element = document.createElement("button");
+    element.type = "button";
+    element.className = className;
+    element.setAttribute("aria-label", label);
+    element.innerHTML = icon(paths);
+    return element;
+  };
+
+  class ZoomImage extends HTMLElement {
+    connectedCallback() {
+      const image = this.querySelector("img");
+      if (!image) return;
+      const open = button(
+        "zoom-open",
+        image.alt ? `Enlarge image: ${image.alt}` : "Enlarge image",
+        '<path d="M15 3h6v6M21 3l-7 7M9 21H3v-6M3 21l7-7"/>'
+      );
+      const update = () => {
+        open.hidden = image.naturalWidth < image.clientWidth * 1.3;
+      };
+      update();
+      image.addEventListener("load", update);
+      new ResizeObserver(update).observe(image);
+      open.addEventListener("click", () => this.show(image));
+      this.append(open);
+    }
+
+    show(image: HTMLImageElement) {
+      const dialog = document.createElement("dialog");
+      dialog.className = "zoom-dialog";
+      dialog.setAttribute("aria-label", image.alt || "Image");
+      const view = document.createElement("div");
+      view.tabIndex = 0;
+      const full = new Image(image.naturalWidth, image.naturalHeight);
+      full.src = image.currentSrc;
+      full.alt = image.alt;
+      view.append(full);
+      const close = button("zoom-close", "Close", '<path d="M18 6 6 18M6 6l12 12"/>');
+      close.addEventListener("click", () => dialog.close());
+      view.addEventListener("click", (event) => {
+        if (event.target === view) dialog.close();
+      });
+      // Closing puts focus back on the button that opened it.
+      dialog.addEventListener("close", () => dialog.remove());
+      dialog.append(close, view);
+      document.body.append(dialog);
+      dialog.showModal();
+    }
+  }
+  customElements.define("zoom-image", ZoomImage);
+</script>

@@ -6,9 +6,9 @@
 /* ── <my-callout> ── */
 .callout {
   margin-block: var(--line);
-  border-radius: var(--radius);
-  background: color-mix(in oklab, var(--color-muted) 60%, transparent);
-  padding: 1rem 1.25rem;
+  border-block: 1px solid var(--color-border);
+  padding-block: 1rem;
+  font-size: 0.95em;
 
   & > :nth-child(2) {
     margin-block-start: 0;
@@ -26,7 +26,8 @@
   margin-block: 0 0.5rem;
   color: var(--color-foreground);
   font-weight: 600;
-  font-size: 0.875em;
+  font-size: 0.875rem;
+  font-family: var(--font-label);
 }
 
 .callout-icon {
@@ -47,6 +48,7 @@
   background: var(--color-popover);
   padding: 1.25rem;
   overflow: clip;
+  font-family: var(--font-sans);
 
   & > figcaption {
     margin: -1.25rem -1.25rem 0;
@@ -218,9 +220,169 @@
   outline-color: oklch(1 0 none / 0.1);
 }
 
-/* ── Code blocks (Expressive Code) ── */
+/* ── <zoom-image>: a picture and, when the page shrinks it, a button to see it full size ── */
+zoom-image {
+  display: block;
+  position: relative;
+  max-width: 100%;
+}
+
+.zoom-open,
+.zoom-close {
+  display: grid;
+  position: absolute;
+  place-items: center;
+  border-radius: 9999px;
+  box-shadow: var(--elevation-popover);
+  background: var(--color-popover);
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-foreground);
+
+  &[hidden] {
+    display: none;
+  }
+
+  &:active {
+    color: var(--color-muted-foreground);
+  }
+
+  & svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
+.zoom-open {
+  inset-block-end: 0.5rem;
+  inset-inline-end: 0.5rem;
+}
+
+.zoom-close {
+  inset-block-start: max(0.75rem, env(safe-area-inset-top));
+  inset-inline-end: 0.75rem;
+  z-index: 1;
+}
+
+.zoom-dialog {
+  margin: 0;
+  background: var(--color-background);
+  width: 100dvw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+
+  & > div {
+    display: grid;
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Auto margins centre a picture that fits and leave a larger one's edges reachable. */
+  & img {
+    margin: auto;
+    max-width: none;
+  }
+}
+
+html:has(.zoom-dialog[open]) {
+  overflow: hidden;
+}
+
+/*
+  ── Code blocks (Expressive Code) ──
+  Set like a printed listing: a heavy line opens the block, with the language
+  set into its end, and a hairline closes it. Code starts on the text's edge.
+*/
 .article-body .expressive-code {
   margin-block: var(--line);
+
+  & .frame.frame {
+    position: relative;
+    border-block: 2px solid var(--color-rule);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  & .frame.frame pre {
+    border: 0;
+  }
+
+  /* Marked lines hang into the margin, so their bar stands clear of code that starts on the text's edge. */
+  & .frame.frame pre:has(.ec-line.highlight) {
+    --ec-codePadInl: 0.625rem;
+    margin-inline-start: -0.625rem;
+  }
+
+  /* The button lies over the first line's end, so it needs a ground of its own. */
+  & .copy button {
+    background: var(--color-background);
+  }
+
+  /* A filename or a tab says the language already. */
+  & .frame.frame[data-lang]:not(.has-title, code-switcher *)::after {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-end: 0;
+    translate: 0 -50%;
+    background: var(--color-background);
+    padding-inline-start: 0.625rem;
+    color: var(--color-muted-foreground);
+    font: 0.75rem/1 var(--font-mono);
+    content: attr(data-lang);
+    pointer-events: none;
+  }
+
+  & .frame.frame.has-title .header {
+    padding-block-start: 0.375rem;
+
+    &::before {
+      border-inline: 0;
+      border-block-start: 0;
+    }
+  }
+
+  & .frame.frame.has-title .title {
+    border: 0;
+    padding-inline: 0;
+  }
+}
+
+/*
+  Code wider than its block: a shade on the right edge while there is more to
+  scroll to, gone at the end. Painted behind the code, so it covers nothing.
+  A block that fits has no scroll timeline and never shows it.
+*/
+@property --code-edge {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes code-edge {
+  from,
+  90% {
+    --code-edge: 1.75rem;
+  }
+
+  to {
+    --code-edge: 0px;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .article-body .expressive-code .frame pre {
+    animation: code-edge linear both;
+    animation-timeline: scroll(self inline);
+    background-image: linear-gradient(
+      to left,
+      color-mix(in oklab, var(--color-foreground) 11%, transparent),
+      transparent
+    );
+    background-position: right;
+    background-size: var(--code-edge) 100%;
+    background-repeat: no-repeat;
+  }
 }
 
 /* Inside a figure or tabs, the wrapper owns the margin. */
@@ -310,32 +472,33 @@
 code-switcher {
   display: block;
   margin-block: var(--line);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  overflow: clip;
+  border-block: 2px solid var(--color-rule);
+  border-block-end: 1px solid var(--color-border);
 
-  /* One surface: the tab row replaces each block's own frame. */
-  & .expressive-code .frame,
-  & .expressive-code .frame pre {
+  /* The switcher draws the block's lines. */
+  .article-body & .expressive-code .frame.frame {
     border: 0;
-    border-radius: 0;
   }
 }
 
 .code-switcher-tabs {
   display: flex;
-  border-block-end: 1px solid var(--color-border);
+  /* An inset line, so the selected tab's covers it without overflowing the row, which would scroll. */
+  box-shadow: inset 0 -1px var(--color-border);
   overflow-x: auto;
 
   & button {
     flex-shrink: 0;
     transition: color 150ms;
-    margin-block-end: -1px;
     border-block-end: 2px solid transparent;
     padding-inline: 1rem;
     height: 2.5rem;
     color: var(--color-muted-foreground);
     font: 0.875rem var(--font-mono);
+
+    &:first-child {
+      padding-inline-start: 0;
+    }
 
     &:active {
       color: var(--color-foreground);

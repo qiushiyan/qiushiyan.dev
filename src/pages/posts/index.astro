@@ -1,7 +1,8 @@
 ---
-import PostListItem from "@/components/lists/post-list-item.astro";
+import ContentsRow from "@/components/lists/contents-row.astro";
 import PageLayout from "@/layouts/page-layout.astro";
 import { getAllTags, getPosts, tagSlug } from "@/lib/content/posts";
+import { formatDate } from "@/lib/format";
 import { routes } from "@/lib/navigation";
 
 const posts = await getPosts();
@@ -13,7 +14,7 @@ const tagHref = (tag: string | null) =>
 <PageLayout title="Posts" heading="Posts">
   {/* The page is static: `?tag=` filters the list on the client (script below). Without JS every post shows. */}
   <post-tag-filter class="block">
-    <nav aria-label="Filter by tag" class="mt-6 -ml-2.5 flex flex-wrap">
+    <nav aria-label="Filter by tag" class="mt-6 -ml-2.5 flex flex-wrap font-label">
       {[null, ...tags].map((tag) => (
         <a
           href={tagHref(tag)}
@@ -26,10 +27,36 @@ const tagHref = (tag: string | null) =>
       ))}
     </nav>
     <p aria-live="polite" class="sr-only" data-status></p>
-    <ol class="mt-6">
-      {posts.map((post) => (
-        <PostListItem post={post} />
-      ))}
+    <ol class="mt-4">
+      {posts.map((post) => {
+        const iso = post.data.date.toISOString();
+        return (
+          <ContentsRow
+            href={routes.post(post.id)}
+            title={post.data.title}
+            viewTransitionName={`post-${post.id}`}
+            level={2}
+            dates="day"
+            date={{ iso, text: formatDate(iso) }}
+            draft={post.data.draft}
+            class="py-4"
+            data-tags={post.data.tags.map(tagSlug).join(" ")}
+          >
+            {post.data.tags.length > 0 && (
+              <span slot="meta" class="sm:block">
+                <span aria-hidden="true" class="sm:hidden">
+                  {" · "}
+                </span>
+                {post.data.tags.join(", ")}
+              </span>
+            )}
+            <div
+              class="mt-0.5 text-aside text-muted-foreground"
+              set:html={post.data.descriptionHtml}
+            />
+          </ContentsRow>
+        );
+      })}
     </ol>
   </post-tag-filter>
 </PageLayout>

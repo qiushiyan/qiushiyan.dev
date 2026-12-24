@@ -1,0 +1,100 @@
+---
+/*
+  Below 80rem: a strip under the nav that names the current section and opens
+  the contents (toc-popover.astro). It takes over from the nav's contents
+  button once the title has scrolled away; until the first heading it carries
+  the title. toc-script.astro keeps the name and count current.
+*/
+type Props = { title: string };
+const { title } = Astro.props;
+---
+
+<div class="toc-strip font-label" data-toc-strip>
+  <button
+    type="button"
+    popovertarget="toc-popover"
+    aria-label="On this page"
+  >
+    <span class="section" data-toc-section={title}>{title}</span>
+    <span class="tabular-nums" data-toc-count></span>
+  </button>
+</div>
+
+<script>
+  const strip = document.querySelector("[data-toc-strip]");
+  const title = document.querySelector("[data-article-title]");
+  if (strip && title) {
+    new IntersectionObserver(
+      ([entry]) =>
+        strip.toggleAttribute(
+          "data-shown",
+          !entry.isIntersecting && entry.boundingClientRect.top < 100
+        ),
+      { rootMargin: "-56px 0px 0px" }
+    ).observe(title);
+  }
+</script>
+
+<style>
+  .toc-strip {
+    display: none;
+    position: fixed;
+    /* The nav is taller than its icons, so the strip tucks a little under it. */
+    inset-block-start: calc(var(--nav-height) - 0.25rem);
+    inset-inline: 0;
+    z-index: 39;
+    border-block-end: 1px solid var(--color-border);
+    background: var(--color-background);
+    height: 2.5rem;
+    color: var(--color-muted-foreground);
+    font-size: 0.875rem;
+
+    @media (width < 80rem) {
+      &[data-shown] {
+        display: block;
+      }
+    }
+
+    & button {
+      display: flex;
+      position: relative;
+      align-items: center;
+      gap: 1rem;
+      margin-inline: auto;
+      width: min(43rem, 100% - 2rem);
+      height: 100%;
+      text-align: start;
+
+      /* 44px to a finger. */
+      &::after {
+        position: absolute;
+        inset: 0 0 -0.25rem;
+        content: "";
+      }
+
+      &:active .section {
+        color: var(--color-muted-foreground);
+      }
+    }
+  }
+
+  .section {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-foreground);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* One bar with the nav: no line between them, and one button for the contents. */
+  @media (width < 80rem) {
+    :global(html:has([data-toc-strip][data-shown]) [data-site-nav]) {
+      border-color: transparent;
+
+      & :global([popovertarget="toc-popover"]) {
+        visibility: hidden;
+      }
+    }
+  }
+</style>

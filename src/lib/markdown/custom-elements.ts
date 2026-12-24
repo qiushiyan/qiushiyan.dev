@@ -102,19 +102,21 @@ const staticElements: Record<string, (node: Element) => Element> = {
       ]),
     ]);
   },
-  /** An image, captioned with its alt text. `.wider` images grow into the right-hand track. */
+  /** An image, captioned with its alt text. `.wider` images grow past the column on both sides. */
   img: (node) => {
     const alt = String(node.properties.alt ?? "");
     const wide = (node.properties.className as string[] | undefined)?.includes("wider");
     return h("figure.image", { className: wide ? ["wider"] : [] }, [
-      {
-        ...node,
-        properties: {
-          ...node.properties,
-          loading: node.properties.loading ?? "lazy",
-          decoding: "async",
+      h("zoom-image", [
+        {
+          ...node,
+          properties: {
+            ...node.properties,
+            loading: node.properties.loading ?? "lazy",
+            decoding: "async",
+          },
         },
-      },
+      ]),
       alt ? h("figcaption", alt) : "",
     ]);
   },
@@ -142,6 +144,7 @@ export const rehypeCustomElements = () => (tree: Root, file: AstroFile) => {
     const transform = staticElements[node.tagName];
     if (transform) {
       parent.children[index] = transform(node);
+      if (node.tagName === "img") used.add("zoom-image");
     } else if (isInteractiveElement(node.tagName)) {
       used.add(node.tagName);
     } else if (node.tagName.includes("-")) {

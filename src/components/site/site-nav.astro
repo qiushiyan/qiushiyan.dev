@@ -6,7 +6,7 @@ import SiteSearch from "./site-search.astro";
 import ThemeToggle from "./theme-toggle.astro";
 
 type Props = {
-  /** A full-width tool page: the nav spans it, and keeps its hairline because nothing scrolls under it. */
+  /** A full-width tool page: the nav stays on top and spans it, and keeps its hairline because nothing scrolls under it. */
   wide?: boolean;
 };
 
@@ -17,17 +17,20 @@ const links = [{ href: routes.home, label: "Home" }, ...navLinks];
 ---
 
 {/*
-  One nav on every page, lined up with the text column. Phones have no room
+  One nav on every page, lined up with the text column. From 80rem it is a
+  column in the left margin, in the same place on every page, 15rem out so
+  that wide blocks in a post clear it. Phones have no room
   for the links beside the icons, so they show the name and a menu. Only the
   home page keeps its links there: four words and two icons fit from 360px.
 */}
 <header
   data-site-nav
+  data-side-nav={wide ? undefined : ""}
   class:list={[
-    "sticky top-0 z-40 h-(--nav-height) shrink-0 border-b bg-background",
+    "z-40 shrink-0 border-b bg-background font-label",
     wide
-      ? "border-border"
-      : "border-transparent transition-[border-color] duration-150 ease-out data-scrolled:border-border",
+      ? "sticky top-0 h-(--nav-height) border-border"
+      : "border-transparent transition-[border-color] duration-150 ease-out data-scrolled:border-border max-xl:sticky max-xl:top-0 max-xl:h-(--nav-height) xl:fixed xl:top-[4.625rem] xl:left-[max(1.5rem,calc(50%-36.5rem))] xl:border-0 xl:bg-transparent",
   ]}
 >
   <a
@@ -38,8 +41,10 @@ const links = [{ href: routes.home, label: "Home" }, ...navLinks];
   </a>
   <div
     class:list={[
-      "mx-auto flex h-full w-full items-center gap-6 px-4",
-      !wide && "max-w-column",
+      "flex",
+      wide
+        ? "mx-auto h-full w-full items-center gap-6 px-4"
+        : "max-xl:mx-auto max-xl:h-full max-xl:w-full max-xl:max-w-column max-xl:items-center max-xl:gap-6 max-xl:px-4 xl:flex-col xl:gap-3",
     ]}
   >
     {!isHome && (
@@ -53,7 +58,10 @@ const links = [{ href: routes.home, label: "Home" }, ...navLinks];
     <nav
       aria-label="Main"
       class:list={[
-        "mr-auto -ml-1.5 hidden items-center md:flex md:-ml-3",
+        "hidden md:flex",
+        wide
+          ? "mr-auto -ml-3 items-center"
+          : "max-xl:mr-auto max-xl:-ml-1.5 max-xl:items-center max-xl:md:-ml-3 xl:flex-col",
         isHome && "min-[22.5rem]:flex",
       ]}
     >
@@ -63,6 +71,7 @@ const links = [{ href: routes.home, label: "Home" }, ...navLinks];
           aria-current={isActivePath(pathname, link.href) ? "page" : undefined}
           class:list={[
             "inline-flex h-11 items-center rounded-md px-1.5 text-base text-muted-foreground transition-colors hover:text-foreground active:text-foreground aria-[current=page]:text-foreground md:h-10 md:px-3",
+            !wide && "xl:h-9 xl:px-0",
             link.href === routes.home && "max-md:hidden",
           ]}
         >
@@ -70,8 +79,13 @@ const links = [{ href: routes.home, label: "Home" }, ...navLinks];
         </a>
       ))}
     </nav>
-    {/* The negative margin lines the sun's rays up with the container edge. */}
-    <div class="-mr-3 flex items-center max-md:ml-auto">
+    {/* The negative margins line the icons' strokes up with the container's edge, or with the words above them. */}
+    <div
+      class:list={[
+        "-mr-3 flex items-center max-md:ml-auto",
+        !wide && "xl:mr-0 xl:-ml-2.5",
+      ]}
+    >
       <slot name="controls" />
       <SiteSearch />
       <ThemeToggle />
