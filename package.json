@@ -84,7 +84,7 @@
     "typescript": "7.1.0-dev.20261009.1",
     "vfile": "^6.0.3",
     "vfile-reporter": "^8.1.1",
-    "wrangler": "^4.149.0"
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=22.13"
