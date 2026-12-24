@@ -108,7 +108,7 @@ const ogImage = new URL(routes.og(ogCard), siteConfig.url).href;
       <slot name="nav-controls" slot="controls" />
     </SiteNav>
     <slot />
-    {/* Dev and prototype visits stay out of the site's stats. */}
+    {/* Dev visits stay out of the site's stats. */}
     {import.meta.env.PROD && <Analytics />}
   </body>
 </html>

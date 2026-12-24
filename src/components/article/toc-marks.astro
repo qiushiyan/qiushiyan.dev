@@ -2,11 +2,11 @@
 import ArticleToc from "./article-toc.astro";
 
 /*
-  The table of contents from 80rem: one mark per heading at the page's edge,
-  the current section's name beside its mark, and the full list in a panel
-  that opens under the pointer or keyboard focus. toc-script.astro keeps the
-  marks and the name current. It comes before the article in the page, so Tab
-  reaches the sections before the first code block.
+  The table of contents from 80rem: a button at the page's edge, drawn as one
+  mark per heading with the current section's name beside its mark. It opens
+  the full list under the pointer, on a tap, or from the keyboard. Closed, the
+  list is inert, so Tab passes the whole thing in one step. It comes before the
+  article in the page. toc-script.astro keeps the marks and the name current.
 */
 type Props = { headings: { slug: string; depth: number; html: string }[] };
 const { headings } = Astro.props;
@@ -14,13 +14,21 @@ const { headings } = Astro.props;
 
 {headings.length > 0 && (
   <div class="toc-marks font-label" data-toc-marks>
-    <div class="marks" aria-hidden="true">
-      {headings.map((heading) => (
-        <span data-toc-mark data-depth={heading.depth} />
-      ))}
-    </div>
-    <span class="name" data-toc-name aria-hidden="true">On this page</span>
-    <nav class="panel" aria-label="On this page">
+    <button type="button" aria-expanded="false" aria-controls="toc-panel">
+      <span class="sr-only">
+        On this page<span data-toc-section="" data-before=": "></span>
+      </span>
+      <span class="marks" aria-hidden="true">
+        {headings.map((heading, index) => (
+          <span class="mark" data-toc-mark data-depth={heading.depth}>
+            {/* In the introduction, no section is current and the first mark says what this is. */}
+            {index === 0 && <span class="name intro">On this page</span>}
+            <span class="name" set:html={heading.html} />
+          </span>
+        ))}
+      </span>
+    </button>
+    <nav id="toc-panel" class="panel" aria-label="On this page" inert>
       <ArticleToc headings={headings} itemClass="py-1.5" />
     </nav>
   </div>
@@ -31,24 +39,59 @@ const { headings } = Astro.props;
 
   const root = document.querySelector<HTMLElement>("[data-toc-marks]");
   if (root) {
+    const button = root.querySelector("button")!;
     const panel = root.querySelector("nav")!;
-    const open = (on: boolean) => {
-      if (on) centerCurrent(panel);
-      root.toggleAttribute("data-open", on);
+    const isOpen = () => !panel.inert;
+    const setOpen = (open: boolean) => {
+      if (open) centerCurrent(panel);
+      panel.inert = !open;
+      button.setAttribute("aria-expanded", String(open));
     };
+
+    // Safari's clicks don't say what made them, so remember whether a mouse is over it.
+    let hovered = false;
     root.addEventListener("pointerenter", (event) => {
-      if (event.pointerType === "mouse") open(true);
+      if (event.pointerType !== "mouse") return;
+      hovered = true;
+      setOpen(true);
     });
-    root.addEventListener("pointerleave", () => open(false));
+    root.addEventListener("pointerleave", (event) => {
+      if (event.pointerType !== "mouse") return;
+      hovered = false;
+      setOpen(false);
+    });
+    button.addEventListener("click", (event) => {
+      // Hovering has opened it, and a click on the way to the list shouldn't close it.
+      const byKeyboard = event.detail === 0;
+      setOpen((hovered && !byKeyboard) || !isOpen());
+      // The keyboard starts at the reader's section.
+      if (isOpen() && byKeyboard)
+        (
+          panel.querySelector<HTMLElement>("[aria-current]") ??
+          panel.querySelector("a")
+        )?.focus();
+    });
     addEventListener("keydown", (event) => {
-      if (event.key !== "Escape") return;
-      open(false);
-      const focused = document.activeElement;
-      if (focused instanceof HTMLElement && root.contains(focused)) focused.blur();
+      if (event.key !== "Escape" || !isOpen()) return;
+      if (panel.contains(document.activeElement)) button.focus();
+      setOpen(false);
     });
-    // A followed link would hold focus, and with it the panel, open.
+    root.addEventListener("focusout", (event) => {
+      // Focus moving elsewhere closes it. A tap on the page moves focus nowhere, so that is below.
+      if (event.relatedTarget && !root.contains(event.relatedTarget as Node))
+        setOpen(false);
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (root.contains(event.target as Node)) return;
+      hovered = false;
+      if (isOpen()) setOpen(false);
+    });
     panel.addEventListener("click", (event) => {
-      (event.target as Element).closest("a")?.blur();
+      const link = (event.target as Element).closest("a");
+      if (!link) return;
+      // Let go of focus, so the next Tab starts from the section.
+      link.blur();
+      setOpen(false);
     });
 
     // Notes and wide blocks share the margin with the name while they pass the marks.
@@ -77,21 +120,20 @@ const { headings } = Astro.props;
     inset-inline-end: 0;
     translate: 0 -50%;
     z-index: 30;
-    /* The whole strip opens the panel, so nobody has to hit a 2px line. */
-    padding: 1rem 1.25rem 1rem 0.75rem;
     font-size: 0.8125rem;
     line-height: 1.35;
-  }
 
-  /* A finger can't hover, so a wide touch screen keeps the nav's contents button instead of the panel. */
-  @media (width >= 80rem) {
-    .toc-marks {
+    @media (width >= 80rem) {
       display: block;
     }
 
-    @media (hover: none) {
-      .toc-marks {
-        pointer-events: none;
+    /* The whole strip opens the panel, so nobody has to hit a 2px line. */
+    & > button {
+      display: block;
+      padding: 1rem 1.25rem 1rem 0.75rem;
+
+      &:focus-visible {
+        outline-offset: -4px;
       }
     }
   }
@@ -101,29 +143,32 @@ const { headings } = Astro.props;
     justify-items: end;
     gap: clamp(0.25rem, 1.2dvh, 0.625rem);
     transition: opacity 150ms ease;
+  }
 
-    & span {
-      transition: background-color 150ms ease;
-      border-radius: 1px;
-      background: color-mix(in oklab, var(--color-muted-foreground) 45%, transparent);
-      width: 1.25rem;
-      height: 2px;
-    }
+  .mark {
+    display: block;
+    position: relative;
+    transition: background-color 150ms ease;
+    border-radius: 1px;
+    background: color-mix(in oklab, var(--color-muted-foreground) 45%, transparent);
+    width: 1.25rem;
+    height: 2px;
 
-    & span[data-depth="3"] {
+    &[data-depth="3"] {
       width: 0.75rem;
     }
 
-    & span[data-current] {
+    &[data-current] {
       background: var(--color-primary);
     }
   }
 
-  /* Level with the first mark until toc-script.astro moves it. */
+  /* Each name hangs off its own mark, and only the current one shows. */
   .name {
+    display: none;
     position: absolute;
-    inset-block-start: calc(1rem + 1px);
-    inset-inline-end: 3.25rem;
+    inset-block-start: 50%;
+    inset-inline-end: calc(100% + 0.75rem);
     translate: 0 -50%;
     transition: opacity 150ms ease;
     width: max-content;
@@ -133,12 +178,16 @@ const { headings } = Astro.props;
     text-wrap: balance;
   }
 
+  .mark[data-current] > .name:not(.intro),
+  .marks:not(:has([data-current])) .intro {
+    display: block;
+  }
+
   .panel {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-end: 0.75rem;
-    translate: 0.5rem -50%;
-    opacity: 0;
+    translate: 0 -50%;
     transition:
       opacity 120ms ease,
       translate 180ms var(--expo-out);
@@ -147,30 +196,24 @@ const { headings } = Astro.props;
     background: var(--color-popover);
     padding: 0.75rem;
     width: 17rem;
-    max-height: calc(100dvh - 8rem);
+    max-height: calc(100dvh - 4rem);
     overflow-y: auto;
     overscroll-behavior: contain;
-    pointer-events: none;
-  }
 
-  .toc-marks:is(:focus-within, [data-open]) {
-    & .panel {
-      translate: 0 -50%;
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    & :is(.marks, .name) {
+    &[inert] {
+      translate: 0.5rem -50%;
       opacity: 0;
     }
   }
 
+  .toc-marks:has(.panel:not([inert])) .marks,
   .toc-marks[data-crowded] .name {
     opacity: 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .panel {
+    .panel,
+    .panel[inert] {
       translate: 0 -50%;
       transition: opacity 120ms ease;
     }

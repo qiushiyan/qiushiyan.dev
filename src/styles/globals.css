@@ -67,9 +67,8 @@
   --text-aside: 1.0625rem;
   --text-aside--line-height: 1.5;
 
-  /* The site's text column: 43rem of text plus its gutters, shared by every page. Articles set
-     the same 43rem as `--measure` in article.css, and the side nav hangs off it; change all three. */
-  --container-column: 45rem;
+  /* The site's text column: the reading width plus its gutters, shared by every page. */
+  --container-column: calc(var(--measure) + 2rem);
 
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
@@ -79,6 +78,8 @@
 @layer base {
   :root {
     --nav-height: 3.5rem;
+    /* The reading width: about 73 characters of the serif. Every page's column and the side nav's place follow it. */
+    --measure: 43rem;
     --radius: 0.5rem;
     /* Every text link's underline, in em so it scales with the text. Colour stays with each link. */
     --underline-thickness: 0.07em;
@@ -274,6 +275,7 @@
   border-radius: var(--radius);
   background: var(--color-popover);
   max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - var(--nav-height) - 1.25rem);
   color: var(--color-popover-foreground);
 }
 
@@ -289,6 +291,8 @@
       margin-block-start: 0.75rem;
       margin-inline-end: 0.75rem;
       position-area: block-end span-inline-start;
+      /* Of the room under the trigger, wherever that is. */
+      max-height: calc(100% - 1.25rem);
     }
   }
 }
@@ -296,16 +300,21 @@
 /*
   From 80rem the nav is a column in the left margin (site-nav.astro), except on
   full-width tool pages. Nothing covers the top of the page then, so anchors
-  stop reserving room, and a popover opens away from the edge.
+  stop reserving room.
 */
 @media (width >= 80rem) {
   html:has([data-side-nav]) {
     --nav-height: 0px;
   }
 
-  [data-side-nav] .nav-popover {
-    margin-inline-end: 0;
-    position-area: block-end span-inline-end;
+  /* It is fixed, so what doesn't fit a short window can't be scrolled to: start higher, then scroll it alone. */
+  @media (height < 22rem) {
+    [data-side-nav] {
+      inset-block-start: 0;
+      padding-block: 0.75rem;
+      max-height: 100dvh;
+      overflow-y: auto;
+    }
   }
 }
 

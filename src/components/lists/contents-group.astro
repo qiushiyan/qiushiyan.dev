@@ -1,8 +1,10 @@
 ---
 /* A labelled group of rows, on the home, notes and recipes pages. `action` sits at the label's far end. */
-type Props = { label: string };
-const { label } = Astro.props;
-const id = `group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+type Props = { label: string; /** The label's anchor, when links to one exist already. */ id?: string };
+const {
+  label,
+  id = `group-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+} = Astro.props;
 ---
 
 <section aria-labelledby={id} class="mt-12">

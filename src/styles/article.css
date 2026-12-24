@@ -13,12 +13,6 @@
 */
 
 .article {
-  /*
-    The site's text column, so every page shares its left edge: about 73
-    characters a line. Code keeps the column too, and scrolls sideways when a
-    line is longer.
-  */
-  --measure: 43rem;
   --size: 1.175rem;
   /* One line of body text, the unit of the rhythm below. */
   --line: calc(var(--size) * 1.55);

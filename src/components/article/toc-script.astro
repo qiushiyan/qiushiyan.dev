@@ -23,31 +23,30 @@
     .filter((element): element is HTMLElement => element !== null);
 
   if (headings.length > 0) {
-    const offset =
-      parseFloat(
-        getComputedStyle(document.documentElement).scrollPaddingBlockStart
-      ) + READING_ROOM;
     let frame = 0;
     let active: string | undefined;
 
-    const marks = [...document.querySelectorAll<HTMLElement>("[data-toc-mark]")];
-    const name = document.querySelector<HTMLElement>("[data-toc-name]");
-    const section = document.querySelector<HTMLElement>("[data-toc-section]");
-    const count = document.querySelector<HTMLElement>("[data-toc-count]");
-    /** The section's name beside its mark and in the strip. In the introduction, -1, they name what they open. */
+    const marks = [...document.querySelectorAll("[data-toc-mark]")];
+    const sections = document.querySelectorAll<HTMLElement>("[data-toc-section]");
+    const count = document.querySelector("[data-toc-count]");
+    /** Shows section `index`. The introduction is -1, where each place names what it opens instead. */
     const show = (index: number) => {
       marks.forEach((mark, i) => mark.toggleAttribute("data-current", i === index));
       const text = links[index]?.textContent?.trim();
-      if (name) {
-        name.textContent = text ?? "On this page";
-        name.style.insetBlockStart = `${marks[Math.max(index, 0)].offsetTop + 1}px`;
-      }
-      if (section) section.textContent = text ?? section.dataset.tocSection!;
+      for (const section of sections)
+        section.textContent = text
+          ? (section.dataset.before ?? "") + text
+          : (section.dataset.tocSection ?? "");
       if (count) count.textContent = text ? `${index + 1} / ${slugs.length}` : "";
     };
 
     const update = () => {
       frame = 0;
+      // Read each time: the nav leaves the top of the page at 80rem.
+      const offset =
+        parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingBlockStart
+        ) + READING_ROOM;
       const atBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 2;
@@ -63,7 +62,7 @@
       for (const link of links) {
         if (link.dataset.tocLink === active) {
           link.setAttribute("aria-current", "location");
-          // Long notes overflow the rail; keep the current entry in view.
+          // A long list overflows its panel; keep the current entry in view.
           const container = link.closest("nav");
           if (container && container.scrollHeight > container.clientHeight) {
             const bounds = container.getBoundingClientRect();

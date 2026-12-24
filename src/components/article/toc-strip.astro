@@ -10,11 +10,8 @@ const { title } = Astro.props;
 ---
 
 <div class="toc-strip font-label" data-toc-strip>
-  <button
-    type="button"
-    popovertarget="toc-popover"
-    aria-label="On this page"
-  >
+  <button type="button" popovertarget="toc-popover">
+    <span class="sr-only">On this page:</span>
     <span class="section" data-toc-section={title}>{title}</span>
     <span class="tabular-nums" data-toc-count></span>
   </button>
@@ -28,9 +25,8 @@ const { title } = Astro.props;
       ([entry]) =>
         strip.toggleAttribute(
           "data-shown",
-          !entry.isIntersecting && entry.boundingClientRect.top < 100
-        ),
-      { rootMargin: "-56px 0px 0px" }
+          !entry.isIntersecting && entry.boundingClientRect.top < 0
+        )
     ).observe(title);
   }
 </script>
@@ -61,7 +57,7 @@ const { title } = Astro.props;
       align-items: center;
       gap: 1rem;
       margin-inline: auto;
-      width: min(43rem, 100% - 2rem);
+      width: min(var(--measure), 100% - 2rem);
       height: 100%;
       text-align: start;
 

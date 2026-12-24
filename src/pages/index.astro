@@ -63,7 +63,7 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
       </p>
     </header>
 
-    <ContentsGroup label="Posts">
+    <ContentsGroup label="Posts" id="home-posts">
       <a
         slot="action"
         href={routes.posts}
@@ -86,7 +86,7 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
       })}
     </ContentsGroup>
 
-    <ContentsGroup label="Projects">
+    <ContentsGroup label="Projects" id="home-projects">
       {projects.map((project) => (
         <ContentsRow
           href={project.href}

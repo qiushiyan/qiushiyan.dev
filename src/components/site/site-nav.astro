@@ -30,7 +30,7 @@ const links = [{ href: routes.home, label: "Home" }, ...navLinks];
     "z-40 shrink-0 border-b bg-background font-label",
     wide
       ? "sticky top-0 h-(--nav-height) border-border"
-      : "border-transparent transition-[border-color] duration-150 ease-out data-scrolled:border-border max-xl:sticky max-xl:top-0 max-xl:h-(--nav-height) xl:fixed xl:top-[4.625rem] xl:left-[max(1.5rem,calc(50%-36.5rem))] xl:border-0 xl:bg-transparent",
+      : "border-transparent transition-[border-color] duration-150 ease-out data-scrolled:border-border max-xl:sticky max-xl:top-0 max-xl:h-(--nav-height) xl:fixed xl:top-[4.625rem] xl:left-[max(1.5rem,calc(50%-var(--measure)/2-15rem))] xl:border-0 xl:bg-transparent",
   ]}
 >
   <a
@@ -71,7 +71,7 @@ const links = [{ href: routes.home, label: "Home" }, ...navLinks];
           aria-current={isActivePath(pathname, link.href) ? "page" : undefined}
           class:list={[
             "inline-flex h-11 items-center rounded-md px-1.5 text-base text-muted-foreground transition-colors hover:text-foreground active:text-foreground aria-[current=page]:text-foreground md:h-10 md:px-3",
-            !wide && "xl:h-9 xl:px-0",
+            !wide && "xl:h-9 xl:px-0 xl:pointer-coarse:h-11",
             link.href === routes.home && "max-md:hidden",
           ]}
         >

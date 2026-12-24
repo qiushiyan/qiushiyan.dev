@@ -2,6 +2,7 @@ import { h } from "hastscript";
 import { SKIP, visit } from "unist-util-visit";
 
 import { isInteractiveElement } from "./elements";
+import { remoteImageSize } from "./remote-images";
 import type { Element, Root } from "hast";
 import type { AstroFile } from "./types";
 
@@ -111,6 +112,7 @@ const staticElements: Record<string, (node: Element) => Element> = {
         {
           ...node,
           properties: {
+            ...remoteImageSize(String(node.properties.src ?? "")),
             ...node.properties,
             loading: node.properties.loading ?? "lazy",
             decoding: "async",

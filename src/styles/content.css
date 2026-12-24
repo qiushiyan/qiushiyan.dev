@@ -314,9 +314,13 @@ html:has(.zoom-dialog[open]) {
     margin-inline-start: -0.625rem;
   }
 
-  /* The button lies over the first line's end, so it needs a ground of its own. */
+  /* The button lies over the first line, so it has a ground of its own, and the line scrolls clear of it. */
   & .copy button {
     background: var(--color-background);
+  }
+
+  & .ec-line:first-child .code {
+    padding-inline-end: 3rem;
   }
 
   /* A filename or a tab says the language already. */
@@ -350,39 +354,20 @@ html:has(.zoom-dialog[open]) {
 
 /*
   Code wider than its block: a shade on the right edge while there is more to
-  scroll to, gone at the end. Painted behind the code, so it covers nothing.
-  A block that fits has no scroll timeline and never shows it.
+  scroll to. It stays put behind the code, and a patch of the page's colour at
+  the code's far end scrolls in to cover it. Where everything fits, that patch
+  is there from the start.
 */
-@property --code-edge {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@keyframes code-edge {
-  from,
-  90% {
-    --code-edge: 1.75rem;
-  }
-
-  to {
-    --code-edge: 0px;
-  }
-}
-
-@supports (animation-timeline: scroll()) {
-  .article-body .expressive-code .frame pre {
-    animation: code-edge linear both;
-    animation-timeline: scroll(self inline);
-    background-image: linear-gradient(
-      to left,
-      color-mix(in oklab, var(--color-foreground) 11%, transparent),
-      transparent
-    );
-    background-position: right;
-    background-size: var(--code-edge) 100%;
-    background-repeat: no-repeat;
-  }
+.article-body .expressive-code .frame pre {
+  background:
+    linear-gradient(to left, var(--color-background) 50%, transparent) right / 3.5rem 100% no-repeat
+      local,
+    linear-gradient(
+        to left,
+        color-mix(in oklab, var(--color-foreground) 11%, transparent),
+        transparent
+      )
+      right / 1.75rem 100% no-repeat scroll;
 }
 
 /* Inside a figure or tabs, the wrapper owns the margin. */
