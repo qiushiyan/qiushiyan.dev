@@ -7,9 +7,11 @@ description: Brainstorm, draft, revise and publish a post on this site. Use when
 
 Help Qiushi turn something they did or think into a post that a stranger finishes and takes something from. They bring the ideas and the final word; you find the evidence, sharpen the point and write. You are done when it is published, or when the draft is committed and waiting for them.
 
+**Before you write or change any sentence of a post,** including an opening in a plan, read [writing-style.md](writing-style.md). It shows in before and after pairs how Qiushi rewrites an agent's sentences.
+
 Their messages are often dictated, so an odd word may be a misheard name ("Astro" for Astra, "capsule" for CAP).
 
-**A correction to a published post** skips these steps, and a new section needs only its plan. Check that the correction is right, ask only if it is unclear, and edit no more than it needs, in the style below. It has no draft flag to hold it back, so make it in a worktree (`gwt create -n <branch>`), run the checks in `CLAUDE.md`, and give them the diff and the URL from a dev server there. Merge on their word, and push only when told.
+**A correction to a published post** skips these steps, and a new section needs only its plan. Check that the correction is right, ask only if it is unclear, and edit no more than it needs, in the style of `writing-style.md`. It has no draft flag to hold it back, so make it in a worktree (`gwt create -n <branch>`), run the checks in `CLAUDE.md`, and give them the diff and the URL from a dev server there. Merge on their word, and push only when told.
 
 ## 1. Find the point
 
@@ -43,7 +45,7 @@ With the plan, ask whether they want a second pair of eyes on the finished draft
 
 Write `index.mdx` in a new directory under `content/posts/` or `content/notes/`, pictures included. Take the frontmatter from a recent entry there, with its own `slug` and `draft: true`. Copy syntax from `docs/showcase/`, and read `docs/figures.md` or `docs/examples.md` before making either. The December 2026 posts run 1,400 to 1,900 words; write less when the material is thinner. The repository is public, history included, so private details stay out from the first commit.
 
-Go through the draft line by line against the writing style, and look at the page on a desktop and a phone. If they asked for a second pair of eyes, do that now. Then commit, and hand the draft over once: the URL in `pnpm dev`, since they judge the page and not the Markdown, and what only they can confirm ("is it true that you didn't know about this?"), including every reason or opinion you supplied in their name.
+Go through the draft line by line against `writing-style.md`, and look at the page on a desktop and a phone. If they asked for a second pair of eyes, do that now. Then commit, and hand the draft over once: the URL in `pnpm dev`, since they judge the page and not the Markdown, and what only they can confirm ("is it true that you didn't know about this?"), including every reason or opinion you supplied in their name.
 
 ## 4. A second pair of eyes, if they asked for it
 
@@ -62,39 +64,10 @@ They like to edit a few passages by hand, as a pattern for the rest. The draft i
 
 Commit their version as it is. Then answer each note, say what pattern you see, and wait for a yes before rewriting the whole post with it.
 
+With that yes, add the edits that taught you something to `writing-style.md` as pairs: the draft's words and theirs, copied exactly except for grammar. When a new pair shows the same thing better than an old one, replace the old one.
+
 ## 6. Publish
 
 On their word, and only then: for a new post, set `date` to today and remove `draft`. Run the checks in `CLAUDE.md`, commit and push `main`. Before pushing, list any other unpushed commits that would go live with it.
 
-Then propose the one or two lines of this skill that their edits and complaints on this post would change, or say that none would.
-
-## Writing style
-
-It should sound like a person who did the work telling another programmer about it. Read both December 2026 posts for the voice, `give-your-agents-hindsight` and `teaching-an-agent-to-teach-me`. Older ones are not a model.
-
-- **Lead with the main point, then show an example.** This is the default for the post and for a section: what it says and why it matters, then the real case. Open on the case instead when it makes the reader want the answer.
-- **Short paragraphs, short sentences.** One idea to a paragraph, usually two or three sentences, in words they would say aloud.
-- **Few examples, each told whole:** what they wondered, what they found, what they changed, whether it helped. Pick ones where something was at stake, show the wrong idea before the right one, and carry one example forward instead of starting another.
-- **Be exact.** Name the thing, the question or the gap: "I don't understand what a socket actually is" says more than "I had gaps in the fundamentals". Use code where it is clearer than a metaphor.
-- **Say what the evidence doesn't show.** "I don't know how much time the simpler command saved" makes the rest believable.
-- **A number only if it would change a reader's mind,** checked at its source and counted one way throughout.
-- **Only what they said, did or felt.** Quotes are real, shortened and translated into English, and marked so. An invented exchange is fine when the post says it is one. Tools and people at work appear in general words, with no names or code.
-- **Leave the reader with something** to try, to reconsider or still to wonder about. Don't stop suddenly, and don't repeat the post.
-
-These habits make a draft sound machine-written. One is fine; a page of them is not.
-
-- **A lesson that would fit any post.** If the sentence would work in a post about learning piano, cut it.
-- **A neat conclusion after every example.** Stop when the example has made the point.
-- **Announcing what comes next:** "I have my own example." Start with the example.
-- **Résumé lines:** "complicated projects", "complex cloud environments".
-- **Answering objections nobody raised,** and disclaimers about claims the post doesn't make.
-- **Fragments for effect:** "They don't." "Then it stopped:"
-- **Headings and descriptions that sell the lesson.** Say what the section is about.
-
-<example type="avoid">
-I don't expect to remember everything, so I try to make forgetting cheap.
-</example>
-
-<example>
-If I come back in two years, I won't be asking what I studied on a particular date. I'll open a new session, say I ran into something, and ask how I learned it the first time.
-</example>
+Then propose the one or two lines of this skill or `writing-style.md` that their edits and complaints on this post would change, or say that none would.
