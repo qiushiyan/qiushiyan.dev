@@ -24,11 +24,14 @@ Qiushi's personal site and blog: posts, notes and code recipes. Agents do most o
 
 - **A published `slug`, title and explicit `{#id}` stay as they are,** typos included. Links, feed readers and view counts hold the slug, and comments are found by title.
 - **URLs have no trailing slash.** Compare paths through `publicPath`, since a build sees `/posts.html` where dev sees `/posts`.
-- **After changing a Markdown plugin or Expressive Code's options, delete `.astro/` and `node_modules/.astro/`.** Astro keeps serving the old rendering otherwise. After upgrading Expressive Code, look at `/showcase`, since the annotations use its internals.
+- **After changing a Markdown plugin or Expressive Code's options, delete `.astro/` and `node_modules/.astro/`.** Astro keeps serving the old rendering otherwise. Give a zero length in those options its unit (`0px`): a bare `0` drops the rule that uses it. After upgrading Expressive Code, look at `/showcase`, since the annotations use its internals.
 - **Cloudflare's dashboard calls the `cf:*` scripts by name.**
 
 ## Design
 
 - Quiet chrome, text-first lists, one accent colour in both themes.
+- Newsreader is for reading: text, titles and lists. Geist is for labels: the nav, dates, figures and tables. `scripts/cut-newsreader.sh` remakes the font files, which hold Latin letters at weights 400–600 only.
+- Every page shares the text's left edge, and from 80rem the nav's place in the left margin. The recipe editor is the exception.
+- Nothing in a post is wider than its text unless the post asks for it (`wider`). Code scrolls instead.
 - Motion answers input. Content never animates in.
 - Pages ship little JavaScript: a new interactive piece is a custom element. React is for figures, which render at build, and the recipe editor.
