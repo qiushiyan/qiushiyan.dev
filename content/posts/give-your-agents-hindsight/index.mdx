@@ -24,7 +24,7 @@ envoy collect review-r1
 
 My review skill tells agents to use `review-r1`, so different sessions kept picking the same name. If an earlier session in the same project had already used it, Envoy showed an error and didn't start the review.
 
-I was worried that agents would sit there for 20 minutes, waiting for a review that never started. They didn't. In nine days, eleven sessions had run into this error, and every one of them found a way around it, usually by making up another name like `review-r3`, and carried on.
+I was worried that agents would sit there for 20 minutes, waiting for a review that never started. Instead, eleven sessions had run into this error in nine days, and every one of them found a way around it, usually by making up another name like `review-r3`, and carried on.
 
 One of them nearly got it wrong. The way it ran the command hid the error, so it looked like the review had finished. The agent asked for the result of `review-r1`, and Envoy gave it one: a review of completely different code, from nine days earlier. Luckily the agent noticed, and started again with a new name.
 
@@ -157,7 +157,7 @@ A fix is also a guess. The names in Envoy were a fix too.
 
 Before that, Envoy kept track of each review in a file with a random name. An agent would start the review in one shell command, and by the next command it no longer knew what the file was called. Some agents just took the newest file, which could have belonged to a different review.
 
-So I let agents pick a name themselves, and made Envoy refuse any name that was already taken, so that no one would end up with the wrong review. Nine days later, that was exactly how an agent ended up with the wrong review.
+So I let agents pick a name themselves, and made Envoy refuse any name that was already taken, because I didn't want an agent to end up with the wrong review. Nine days later, an agent missed that refusal, asked for the name anyway, and got the old review that was using it.
 
 So I go back after a change too. For this post, I asked an agent to check Envoy again. In the three months since the second fix, only three sessions have been refused a name, because another review with the same name was still running or hadn't been read yet.
 
