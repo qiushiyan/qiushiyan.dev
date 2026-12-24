@@ -1,7 +1,6 @@
 export const routes = {
   home: "/",
   posts: "/posts",
-  about: "/about",
   notes: "/notes",
   recipes: "/recipes",
   note: (slug: string) => `/notes/${slug}`,
@@ -17,7 +16,6 @@ export const navLinks = [
   { href: routes.posts, label: "Posts" },
   { href: routes.notes, label: "Notes" },
   { href: routes.recipes, label: "Recipes" },
-  { href: routes.about, label: "About" },
 ] as const;
 
 /** A page's public path. With `build.format: "file"`, a build sees `/index.html` and `/posts.html` where dev sees `/` and `/posts`. */

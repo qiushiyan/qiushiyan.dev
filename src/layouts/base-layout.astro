@@ -27,6 +27,8 @@ type Props = {
   article?: { publishedTime: string; modifiedTime?: string; tags?: string[] };
   /** Extra classes on <body>, e.g. `h-dvh` for the full-height recipe page. */
   bodyClass?: string;
+  /** Asks search engines to leave the page out. It has to stay crawlable for them to see this. */
+  noindex?: boolean;
   /** For full-width tool pages (see SiteNav). */
   wideNav?: boolean;
 };
@@ -38,6 +40,7 @@ const {
   ogCard = "site",
   article,
   bodyClass,
+  noindex = false,
   wideNav,
 } = Astro.props;
 const pageTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name;
@@ -51,6 +54,7 @@ const ogImage = new URL(routes.og(ogCard), siteConfig.url).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     {canonical && (
       <link rel="canonical" href={new URL(canonical, siteConfig.url)} />
     )}

@@ -6,9 +6,11 @@ import "@/styles/content.css";
 
 import PageLayout from "@/layouts/page-layout.astro";
 import { proseClasses } from "@/lib/prose";
+
+/* Unmaintained for now, so reachable only at its address: in no nav, sitemap or search engine. */
 ---
 
-<PageLayout title="About" heading="About">
+<PageLayout title="About" heading="About" noindex>
   <div class:list={["article article-body mt-8", proseClasses]}>
     <Content />
   </div>

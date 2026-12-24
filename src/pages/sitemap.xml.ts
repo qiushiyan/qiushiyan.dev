@@ -33,7 +33,6 @@ export const GET: APIRoute = async () => {
     { path: routes.posts, lastmod: latest(postDates) },
     { path: routes.notes, lastmod: latest(noteDates) },
     { path: routes.recipes },
-    { path: routes.about },
     ...posts.map((post, i) => ({
       path: routes.post(post.id),
       lastmod: postDates[i],
