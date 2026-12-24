@@ -1,72 +1,153 @@
 import { Figure } from "@/components/figures/figure";
 
-const SLOTS = Array.from({ length: 10 }, (_, slot) => slot);
-const IN_USE = "bg-primary/18 print:[print-color-adjust:exact]";
+import "./page-table.css";
 
-/** The arrays that hang off the root: which root entry, and what each slot says. */
+const SLOTS = Array.from({ length: 10 }, (_, slot) => slot);
+/** What one array takes: ten entries of 8 bytes each. */
+const ARRAY_BYTES = SLOTS.length * 8;
+
+/** The arrays that hang off the root: which root entry, and the pages each one holds. */
 const arrays = [
-  { root: 0, label: "pages 0–9", used: { 2: "2" }, exists: true },
-  { root: 3, label: "pages 30–39", used: { 7: "37", 8: "38" }, asked: { 9: "39?" }, exists: true },
-  { root: 8, label: "pages 80–89, no array yet", used: {}, asked: { 7: "87?" }, exists: false },
-] as {
-  root: number;
-  label: string;
-  used: Record<number, string>;
-  asked?: Record<number, string>;
-  exists: boolean;
-}[];
+  { root: 0, label: "pages 0–9", pages: [2] },
+  { root: 3, label: "pages 30–39", pages: [37, 38], add: 39 },
+  { root: 8, label: "pages 80–89", pages: [], add: 87, missing: true },
+] as { root: number; label: string; pages: number[]; add?: number; missing?: boolean }[];
+
+const CELL = "-mr-px grid place-items-center border text-xs tracking-tighter";
+
+const size = (count: number) => `${count} arrays, ${count * ARRAY_BYTES} bytes`;
+
+const Arrow = ({ className, dashed = false }: { className?: string; dashed?: boolean }) => (
+  <svg
+    viewBox="0 0 28 12"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.25"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={`col-start-1 row-start-1 w-full ${className ?? ""}`}
+  >
+    <path
+      className="shaft"
+      d="M5 6H23"
+      {...(dashed ? { strokeDasharray: "2 3.3" } : { pathLength: 1 })}
+    />
+    <path className="head" d="M19 2.5L23 6L19 9.5" pathLength={1} />
+  </svg>
+);
+
+/** What is there before anything is added. The words under it say the rest. */
+const PAGE_TABLE_ALT =
+  "A root array with ten entries. Entry 0 points to an array where page 2 is in use. Entry 3 points to an array where pages 37 and 38 are in use, and the slot for page 39 is empty. Entry 8 is empty, so page 87 has no array yet.";
 
 export const PageTable = () => (
-  <Figure
-    alt="A root array with ten entries. Entry 0 points to an array where page 2 is in use. Entry 3 points to an array where pages 37 and 38 are in use, and the slot for page 39 is empty. Entry 8 is empty, so page 87 has no array yet."
-    caption="Each filled slot holds the location of that page in memory. What has to change to add page 39? And page 87?"
-  >
-    <div className="grid auto-rows-[minmax(1.75rem,auto)] grid-cols-[2rem_1.75rem_1fr] text-[0.8125rem] tabular-nums">
-      <span className="col-start-1 row-start-1 grid place-items-center text-muted-foreground">
-        root
-      </span>
-      {SLOTS.map((slot) => {
-        const used = arrays.some(({ root, exists }) => root === slot && exists);
-        return (
-          <span
-            key={slot}
-            style={{ gridRow: slot + 2 }}
-            className={`col-start-1 -mb-px grid place-items-center border font-mono ${used ? IN_USE : "text-muted-foreground"}`}
-          >
-            {slot}
-          </span>
-        );
-      })}
-      {arrays.map(({ root, label, used, asked, exists }) => (
-        <div key={root} style={{ gridRow: root + 2 }} className="contents">
-          <span
-            style={{ gridRow: root + 2 }}
-            className="col-start-2 grid place-items-center text-muted-foreground"
-          >
-            {exists ? "→" : "⇢"}
-          </span>
-          <div
-            style={{ gridRow: root + 2 }}
-            className={`col-start-3 -mb-px grid grid-cols-10 font-mono ${exists ? "" : "border-dashed [&>*]:border-dashed"}`}
-          >
-            {SLOTS.map((slot) => (
+  <Figure caption="Each filled slot holds the location of that page in memory. What has to change to add page 39? And page 87?">
+    <fieldset className="page-table">
+      <legend className="sr-only">Pages to add to the page table</legend>
+      <div
+        role="img"
+        aria-label={PAGE_TABLE_ALT}
+        className="grid auto-rows-[minmax(1.75rem,auto)] grid-cols-[2rem_1.75rem_1fr] text-[0.8125rem] tabular-nums"
+      >
+        <span className="col-start-1 row-start-1 grid place-items-center text-muted-foreground">
+          root
+        </span>
+        {SLOTS.map((slot) => {
+          const array = arrays.find(({ root }) => root === slot);
+          return (
+            <span
+              key={slot}
+              style={{ gridRow: slot + 2 }}
+              className={`col-start-1 -mb-px grid border font-mono ${array ? `root-${slot}` : "text-muted-foreground"}`}
+            >
               <span
-                key={slot}
-                className={`-mr-px grid place-items-center border text-xs tracking-tighter ${used[slot] ? IN_USE : ""}`}
+                className={`grid place-items-center ${array ? "used" : ""} ${array?.missing ? "fill" : ""}`}
               >
-                {used[slot] ?? asked?.[slot]}
+                {slot}
               </span>
-            ))}
+            </span>
+          );
+        })}
+        {arrays.map(({ root, label, pages, add, missing }) => (
+          <div key={root} className="contents">
+            <span
+              style={{ gridRow: root + 2 }}
+              className="col-start-2 grid items-center text-muted-foreground"
+            >
+              <Arrow dashed={missing} className={missing ? "unless-87" : ""} />
+              {missing && <Arrow className="new-arrow" />}
+            </span>
+            <div
+              style={{ gridRow: root + 2 }}
+              className={`relative col-start-3 -mb-px grid grid-cols-10 font-mono page-${add}`}
+            >
+              {SLOTS.map((slot) => {
+                const page = root * 10 + slot;
+                const asked = page === add;
+                return (
+                  <span
+                    key={slot}
+                    className={`${CELL} ${missing ? "border-dashed" : ""} ${pages.includes(page) ? "used" : ""} ${asked && !missing ? "used fill" : ""}`}
+                  >
+                    {pages.includes(page) && page}
+                    {asked && (
+                      <span>
+                        {page}
+                        <span className={`unless-${add}`}>?</span>
+                      </span>
+                    )}
+                  </span>
+                );
+              })}
+              {missing && (
+                <div className="new-array absolute inset-0 grid grid-cols-10 bg-background">
+                  {SLOTS.map((slot) => (
+                    <span
+                      key={slot}
+                      className={`${CELL} ${root * 10 + slot === add ? "used fill" : ""}`}
+                    >
+                      {root * 10 + slot === add && add}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            <span
+              style={{ gridRow: root + 3 }}
+              className="col-start-3 self-center text-muted-foreground"
+            >
+              {label}
+              {missing && <span className="unless-87">, no array yet</span>}
+              {missing && <span className="if-87">, a new array</span>}
+            </span>
           </div>
-          <span
-            style={{ gridRow: root + 3 }}
-            className="col-start-3 self-center text-muted-foreground"
-          >
-            {label}
-          </span>
+        ))}
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex flex-wrap gap-2">
+          {arrays.map(
+            ({ add }) =>
+              add && (
+                <label
+                  key={add}
+                  className="cursor-pointer rounded-md border px-3 py-1.5 transition-colors select-none hover:bg-muted active:bg-muted has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+                >
+                  <input type="checkbox" value={add} className="sr-only" />
+                  Add page {add}
+                </label>
+              ),
+          )}
         </div>
-      ))}
-    </div>
+        <p role="status" className="text-muted-foreground tabular-nums">
+          Page table:{" "}
+          <span className="unless-87">
+            <span className="if-39">still </span>
+            {size(arrays.length)}
+          </span>
+          <span className="if-87 font-medium text-foreground">{size(arrays.length + 1)}</span>
+        </p>
+      </div>
+    </fieldset>
   </Figure>
 );
 

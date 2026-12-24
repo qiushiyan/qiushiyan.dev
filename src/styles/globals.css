@@ -194,9 +194,12 @@
   }
 }
 
-/* Set by the theme script for two frames, so a switch doesn't tween each colour at its own speed. */
+/*
+  Set by the theme script for two frames, so a switch doesn't tween each colour
+  at its own speed. The toggle's icon is the one thing that moves with it.
+*/
 .no-transitions,
-.no-transitions * {
+.no-transitions :not([data-theme-toggle] *) {
   transition: none !important;
 }
 

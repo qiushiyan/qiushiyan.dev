@@ -1,0 +1,148 @@
+---
+import { MissingPage } from "./lost-plane-sketch";
+
+/*
+  The 404's drawing: a paper plane thrown at a page that isn't there. It has
+  landed when the page opens, and moves only when someone throws it again. The
+  plane follows a path (offset-path) while a mask uncovers its dotted trail
+  along the same one, so the two stay together.
+*/
+const flights = [
+  // Loops, and comes down short.
+  "M10 178C84 174 176 156 200 106C216 70 186 42 162 58C136 76 158 120 200 124C242 128 272 142 296 168",
+  // Straight through the page, since nothing is there.
+  "M10 178C40 104 130 24 214 32C286 40 326 84 312 164",
+  // Climbs too steeply, stalls and slides back.
+  "M10 178C62 150 104 86 118 38C126 10 160 14 152 48C142 92 92 92 112 132C124 156 158 160 190 166",
+];
+---
+
+<lost-plane data-flights={JSON.stringify(flights)}>
+  <button type="button">
+    <span class="drawing">
+      <MissingPage />
+      <svg aria-hidden="true" viewBox="0 0 344 196" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <mask id="flown" maskUnits="userSpaceOnUse" x="0" y="0" width="344" height="196">
+          <path class="flown" d={flights[0]} pathLength="1" stroke="white" stroke-width="6"></path>
+        </mask>
+        <path class="trail" d={flights[0]} mask="url(#flown)"></path>
+        <g class="plane" style={`offset-path: path("${flights[0]}")`}>
+          <path class="body" d="M14 0L-11 -9L-6 0L-11 9ZM-6 0H14"></path>
+        </g>
+      </svg>
+    </span>
+    <span class="label">Throw it again</span>
+  </button>
+</lost-plane>
+
+<script>
+  /** One easing for the plane and its trail: a quick throw that glides in. */
+  const FLIGHT = { duration: 1500, easing: "cubic-bezier(0.3, 0.3, 0.4, 1)" };
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  class LostPlane extends HTMLElement {
+    connectedCallback() {
+      const flights = JSON.parse(this.dataset.flights!) as string[];
+      const plane = this.querySelector<SVGGElement>(".plane")!;
+      const flown = this.querySelector<SVGPathElement>(".flown")!;
+      const trail = this.querySelector<SVGPathElement>(".trail")!;
+      let flight = 0;
+      this.querySelector("button")!.addEventListener("click", () => {
+        flight = (flight + 1) % flights.length;
+        const d = flights[flight];
+        plane.style.offsetPath = `path("${d}")`;
+        flown.setAttribute("d", d);
+        trail.setAttribute("d", d);
+        for (const element of [plane, flown])
+          element.getAnimations().forEach((animation) => animation.cancel());
+        if (reduced.matches) return;
+        plane.animate({ offsetDistance: ["0%", "100%"] }, FLIGHT);
+        flown.animate({ strokeDashoffset: ["1", "0"] }, FLIGHT);
+      });
+    }
+  }
+  customElements.define("lost-plane", LostPlane);
+</script>
+
+<style>
+  lost-plane {
+    display: block;
+    margin-block-start: 3rem;
+  }
+
+  button {
+    display: block;
+    cursor: pointer;
+    border-radius: var(--radius);
+    max-width: 100%;
+    color: var(--color-muted-foreground);
+    font: 0.875rem var(--font-label);
+    text-align: start;
+
+    &:focus-visible {
+      outline-offset: 0.5rem;
+    }
+  }
+
+  .drawing {
+    display: block;
+    position: relative;
+
+    & > svg:last-child {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+  }
+
+  .label {
+    display: block;
+    transition: color 150ms ease-out;
+    margin-block-start: 0.75rem;
+
+    button:active & {
+      color: var(--color-foreground);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      button:hover & {
+        color: var(--color-foreground);
+      }
+    }
+  }
+
+  .trail {
+    stroke: var(--color-muted-foreground);
+    stroke-width: 1.4;
+    stroke-dasharray: 0.5 6;
+  }
+
+  .flown {
+    stroke-dasharray: 1 2;
+  }
+
+  .plane {
+    offset-distance: 100%;
+    offset-rotate: auto;
+    offset-anchor: 0 0;
+  }
+
+  .body {
+    fill: var(--color-background);
+    stroke: var(--color-primary);
+    stroke-width: 1.6;
+  }
+
+  /* Drawn back a little under the pointer, ready to go. */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .body {
+      transition: translate 200ms var(--expo-out);
+    }
+
+    button:hover .body {
+      translate: -5px 0;
+    }
+  }
+</style>

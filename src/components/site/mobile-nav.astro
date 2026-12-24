@@ -25,9 +25,9 @@ const pathname = publicPath(Astro.url.pathname);
     stroke-linejoin="round"
     class="size-5"
   >
-    <path d="M3 5H11"></path>
-    <path d="M3 12H16"></path>
-    <path d="M3 19H21"></path>
+    <path class="bar top" d="M3 5H21"></path>
+    <path class="bar middle" d="M3 12H21"></path>
+    <path class="bar bottom" d="M3 19H21"></path>
   </svg>
 </NavIconButton>
 <div id="mobile-menu" popover class="nav-popover w-56 p-1">
@@ -49,3 +49,61 @@ const pathname = publicPath(Astro.url.pathname);
     </ul>
   </nav>
 </div>
+
+<style>
+  /*
+    Three uneven lines, as dashes on full-width paths. While the menu is open
+    the short one grows to full length, the outer two meet in the middle and
+    then cross, so the button says that it closes too.
+  */
+  .bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    stroke-dasharray: 18 18;
+  }
+
+  .top {
+    stroke-dasharray: 8 18;
+  }
+
+  .middle {
+    stroke-dasharray: 13 18;
+  }
+
+  :global(button:has(+ #mobile-menu:popover-open)) {
+    & .top {
+      translate: 0 7px;
+      rotate: 45deg;
+      stroke-dasharray: 18 18;
+    }
+
+    & .middle {
+      opacity: 0;
+      stroke-dasharray: 0 18;
+    }
+
+    & .bottom {
+      translate: 0 -7px;
+      rotate: -45deg;
+    }
+  }
+
+  /* Meet, then cross; closing runs it backwards, so the delays swap. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bar {
+      transition:
+        rotate 160ms ease-in,
+        translate 180ms ease-out 140ms,
+        stroke-dasharray 180ms ease-out 140ms,
+        opacity 1ms linear 140ms;
+    }
+
+    :global(button:has(+ #mobile-menu:popover-open)) .bar {
+      transition:
+        translate 140ms ease-in,
+        stroke-dasharray 140ms ease-in,
+        opacity 1ms linear 130ms,
+        rotate 240ms cubic-bezier(0.3, 1.5, 0.5, 1) 130ms;
+    }
+  }
+</style>

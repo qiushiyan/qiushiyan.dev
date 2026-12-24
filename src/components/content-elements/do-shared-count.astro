@@ -1,0 +1,252 @@
+---
+import { SharedCountSketch } from "./do-shared-count-sketch";
+
+/*
+  <do-shared-count>: why the Durable Objects intro needs an object at all. Two
+  people add to a count through workers of their own. With one Durable Object
+  they share the count; with a count in each worker they don't. A request is a
+  dot that travels the drawing's arrows, and a number changes only when a dot
+  gets there. It runs in the page: nothing is sent anywhere.
+*/
+const modes = [
+  { value: "shared", label: "One Durable Object" },
+  { value: "apart", label: "A count in each worker" },
+];
+const places = [
+  { id: "tokyo", name: "Tokyo" },
+  { id: "paris", name: "Paris" },
+];
+---
+
+<template id="do-shared-count">
+  <figure class="image not-prose">
+    <fieldset>
+      <legend class="sr-only">Where the count is kept</legend>
+      {modes.map(({ value, label }, index) => (
+        <label>
+          <input
+            type="radio"
+            name="do-shared-count"
+            value={value}
+            checked={index === 0}
+            class="sr-only"
+          />
+          {label}
+        </label>
+      ))}
+    </fieldset>
+    <div class="drawing"><SharedCountSketch /></div>
+    <div class="actions">
+      {places.map(({ id, name }) => (
+        <button type="button" data-from={id}>
+          Add 1 from {name}
+        </button>
+      ))}
+    </div>
+    <p class="sr-only" role="status"></p>
+    <figcaption>
+      <span class="when-shared">
+        Both workers ask the same object, so Tokyo and Paris add to one count.
+      </span>
+      <span class="when-apart">
+        Each worker only counts its own requests, and knows nothing about the other’s.
+      </span>
+    </figcaption>
+  </figure>
+</template>
+
+<script>
+  const LEG = { duration: 320, easing: "cubic-bezier(0.4, 0, 0.4, 1)" };
+  /** The time a request spends inside a worker, out of sight. */
+  const PASS_THROUGH = 90;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const wait = (ms: number) =>
+    new Promise((resolve) => setTimeout(resolve, ms));
+
+  class DoSharedCount extends HTMLElement {
+    /** What each worker, or the object, has counted. */
+    counts: Record<string, number> = {};
+    /** The highest answer each place has had: two can come back together, in either order. */
+    seen: Record<string, number> = {};
+    /** Goes up when the count moves elsewhere, and requests from before then are dropped. */
+    run = 0;
+
+    connectedCallback() {
+      const template = document.getElementById(
+        "do-shared-count"
+      ) as HTMLTemplateElement;
+      this.append(template.content.cloneNode(true));
+      this.reset();
+      this.addEventListener("change", () => this.reset());
+      for (const button of this.querySelectorAll("button"))
+        button.addEventListener("click", () => void this.add(button.dataset.from!));
+    }
+
+    get shared() {
+      return this.querySelector<HTMLInputElement>("[value=shared]")!.checked;
+    }
+
+    reset() {
+      this.run++;
+      this.counts = {};
+      this.seen = {};
+      this.querySelectorAll(".dot").forEach((dot) => dot.remove());
+      this.querySelectorAll("[data-count]").forEach((count) => (count.textContent = "0"));
+      this.querySelectorAll("[data-seen]").forEach((seen) => (seen.textContent = "sees –"));
+      this.querySelector("[role=status]")!.textContent = "";
+    }
+
+    async add(from: string) {
+      const run = this.run;
+      const { shared } = this;
+      const place = this.querySelector(`[data-place=${from}]`)!;
+      const keeper = shared ? "object" : from;
+      const legs = [
+        ...place.querySelectorAll<SVGPathElement>("[data-leg]"),
+      ].slice(0, shared ? 2 : 1);
+
+      if (!(await this.travel(legs, run))) return;
+      const answer = (this.counts[keeper] = (this.counts[keeper] ?? 0) + 1);
+      const count = shared
+        ? this.querySelector("[data-count=object]")!
+        : place.querySelector("[data-count]")!;
+      this.write(count, String(answer));
+
+      if (!reduced.matches) await wait(180);
+      if (!(await this.travel(legs.reverse(), run, true))) return;
+      if (answer < (this.seen[from] ?? 0)) return;
+      this.seen[from] = answer;
+      this.write(place.querySelector("[data-seen]")!, `sees ${answer}`);
+      const name = from === "tokyo" ? "Tokyo" : "Paris";
+      this.querySelector("[role=status]")!.textContent = `${name} sees ${answer}.`;
+    }
+
+    /** Sends a dot along each leg in turn. False when the count moved elsewhere meanwhile. */
+    async travel(legs: SVGPathElement[], run: number, back = false) {
+      if (!reduced.matches) {
+        for (const [index, leg] of legs.entries()) {
+          if (index > 0) await wait(PASS_THROUGH);
+          if (run !== this.run) return false;
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.classList.add("dot");
+          dot.setAttribute("r", "5");
+          dot.style.offsetPath = `path("${leg.getAttribute("d")}")`;
+          leg.ownerSVGElement!.append(dot);
+          const distance = ["0%", "100%"];
+          await dot
+            .animate({ offsetDistance: back ? distance.reverse() : distance }, LEG)
+            .finished.catch(() => {});
+          dot.remove();
+        }
+      }
+      return run === this.run;
+    }
+
+    /** A new number, with a small jump to catch the eye. */
+    write(text: Element, value: string) {
+      text.textContent = value;
+      if (!reduced.matches)
+        text.animate(
+          { scale: ["1", "1.35", "1"] },
+          { duration: 260, easing: "ease-out" }
+        );
+    }
+  }
+  customElements.define("do-shared-count", DoSharedCount);
+</script>
+
+<style is:global>
+  do-shared-count {
+    display: block;
+    /* Reserves the figure's height before the script runs, so nothing shifts. */
+    min-height: 19.25rem;
+    font-size: 0.875rem;
+    font-family: var(--font-label);
+
+    /* The two choices wrap. */
+    @media (width < 24rem) {
+      min-height: 21.25rem;
+    }
+
+    &:has([value="shared"]:checked) .when-apart,
+    &:has([value="apart"]:checked) .when-shared {
+      display: none;
+    }
+
+    & fieldset,
+    & .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    & label,
+    & button {
+      cursor: pointer;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 0.375rem 0.75rem;
+
+      &:active {
+        background: var(--color-muted);
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background: var(--color-muted);
+        }
+      }
+    }
+
+    & label:has(:checked) {
+      border-color: var(--color-foreground);
+      background: var(--color-foreground);
+      color: var(--color-background);
+    }
+
+    & label:has(:focus-visible) {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+
+    & .drawing {
+      position: relative;
+      width: 21.5rem;
+      max-width: 100%;
+    }
+
+    & .live {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      font: 700 15px "Comic Neue", "Comic Sans MS", cursive;
+      text-anchor: middle;
+
+      & path {
+        fill: none;
+      }
+
+      & text {
+        transform-box: fill-box;
+        transform-origin: center;
+        fill: var(--color-foreground);
+      }
+
+      & [data-count] {
+        font-size: 20px;
+      }
+
+      & [data-count="object"] {
+        font-size: 28px;
+      }
+    }
+
+    & .dot {
+      offset-anchor: 0 0;
+      fill: var(--color-primary);
+    }
+  }
+</style>

@@ -1,18 +1,51 @@
 ---
-import Moon from "@lucide/astro/icons/moon";
-import Sun from "@lucide/astro/icons/sun";
-
 import NavIconButton from "./nav-icon-button.astro";
+
+/*
+  One drawing for both themes, and the `dark` class says which it is. The
+  sun's disc grows into the moon's while a second circle slides in to bite the
+  crescent out of it: each circle's outline is masked by the other. The theme
+  script holds every other transition for the switch (globals.css), so the
+  page changes at once and only this moves.
+*/
+const rays = [
+  "M12 4V2",
+  "M17.66 6.34l1.41-1.41",
+  "M20 12h2",
+  "M17.66 17.66l1.41 1.41",
+  "M12 20v2",
+  "M6.34 17.66l-1.41 1.41",
+  "M4 12H2",
+  "M6.34 6.34L4.93 4.93",
+];
 ---
 
 <NavIconButton aria-label="Toggle dark mode" data-theme-toggle>
-  {/* Both icons are in the HTML and the `dark` class picks one. */}
-  <Sun aria-hidden="true" stroke-width={1.5} class="size-5 dark:hidden" />
-  <Moon
+  <svg
     aria-hidden="true"
-    stroke-width={1.5}
-    class="hidden size-5 dark:block"
-  />
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    class="size-5"
+  >
+    {/* The masks reach half a stroke past each outline, so the two meet in a full corner. */}
+    <mask id="theme-outside-bite" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <rect width="24" height="24" fill="white" stroke="none"></rect>
+      <circle class="bite" cx="17" cy="7" r="5.25" fill="black" stroke="none"></circle>
+    </mask>
+    <mask id="theme-inside-disc" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+      <circle class="disc-inside" cx="12" cy="12" fill="white" stroke="none"></circle>
+    </mask>
+    <circle class="disc" cx="12" cy="12" mask="url(#theme-outside-bite)"></circle>
+    <g mask="url(#theme-inside-disc)">
+      <circle class="bite" cx="17" cy="7" r="6"></circle>
+    </g>
+    {rays.map((d, index) => (
+      <path class="ray" style={`--i: ${index}`} d={d} pathLength="1" />
+    ))}
+  </svg>
 </NavIconButton>
 
 <script>
@@ -23,3 +56,78 @@ import NavIconButton from "./nav-icon-button.astro";
     });
   }
 </script>
+
+<style>
+  .disc {
+    r: 4px;
+  }
+
+  .disc-inside {
+    r: 4.75px;
+  }
+
+  /* Parked up and to the right, clear of the sun's disc. */
+  .bite {
+    translate: 6px -6px;
+  }
+
+  /* The gap is longer than the ray, so a drawn-in ray leaves no dot at its end. */
+  .ray {
+    stroke-dasharray: 1 3;
+  }
+
+  :global(.dark) {
+    & .disc {
+      r: 9px;
+    }
+
+    & .disc-inside {
+      r: 9.75px;
+    }
+
+    & .bite {
+      translate: 0 0;
+    }
+
+    & .ray {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+  }
+
+  /* A transition is the one of the state it goes to: these run towards the sun, those under `.dark` towards the moon. */
+  @media (prefers-reduced-motion: no-preference) {
+    .disc,
+    .disc-inside {
+      transition: r 350ms cubic-bezier(0.3, 0, 0.2, 1) 60ms;
+    }
+
+    .bite {
+      transition: translate 260ms cubic-bezier(0.5, 0, 0.7, 0.4);
+    }
+
+    .ray {
+      --delay: calc(230ms + var(--i) * 25ms);
+      transition:
+        stroke-dashoffset 220ms ease-out var(--delay),
+        opacity 1ms linear var(--delay);
+    }
+
+    :global(.dark) {
+      & .disc,
+      & .disc-inside {
+        transition: r 380ms cubic-bezier(0.3, 1.4, 0.5, 1) 80ms;
+      }
+
+      & .bite {
+        transition: translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1) 160ms;
+      }
+
+      & .ray {
+        transition:
+          stroke-dashoffset 130ms ease-in,
+          opacity 1ms linear 130ms;
+      }
+    }
+  }
+</style>

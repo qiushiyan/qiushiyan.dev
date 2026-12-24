@@ -24,6 +24,8 @@ In contrast to workers, DO can act as a single source of truth across clients an
 
 - **Persistence**: DO can persist state to disk storage. All workers can send messages to it, mutate the state, and get fast, consistent responses. When an object becomes idle, it is garbage collected, but its state is restored when the same ID is used again.
 
+<do-shared-count />
+
 ## Configure Durable Objects
 
 If you have used other Cloudflare products such as **KV** or **D1**, you will be used to adding bindings with the `wrangler` CLI, e.g.:

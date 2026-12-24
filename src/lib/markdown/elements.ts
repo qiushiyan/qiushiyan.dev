@@ -5,7 +5,12 @@
  * `rehypeCustomElements`). Static custom elements such as <my-callout> become
  * plain HTML at build time instead (see custom-elements.ts).
  */
-export const interactiveElements = ["code-switcher", "do-counter-example", "zoom-image"] as const;
+export const interactiveElements = [
+  "code-switcher",
+  "do-counter-example",
+  "do-shared-count",
+  "zoom-image",
+] as const;
 
 export type InteractiveElement = (typeof interactiveElements)[number];
 
