@@ -36,6 +36,14 @@ The draft states a preference. The edit starts from the reader's position and gi
 
 > **Qiushi:** You don't need special tools to start. At the end of the day, the JSONL files are all plain text storage of the agent's work across all your tasks. You don't need a decoder, but they're noisy. […] So you will want to give agents a better tool for search and retrieval on your session history.
 
+### Start from the question a reader already has
+
+> **Draft:** Mostly I do this because I'm curious, and learning something new keeps me motivated in a way that asking an agent questions on demand doesn't.
+
+> **Qiushi:** Some people might question why learn in the AI era anyway, since others are advocating that "sleep is all you need". Mostly I do this because I'm curious…
+
+The draft answers a question nobody has asked yet. The edit asks it first, in the words people are using at the time, and links to where they say it.
+
 ### Cut what only decorates
 
 Qiushi's edits get shorter when the words carry no facts. Link a person's name instead of introducing them, and list things instead of framing them.
@@ -73,7 +81,7 @@ One of these is fine; a page of them is not.
 - **A neat conclusion after every example.** Stop when the example has made the point.
 - **Announcing what comes next:** "I have my own example." Start with the example.
 - **Résumé lines:** "complicated projects", "complex cloud environments".
-- **Answering objections nobody raised,** and disclaimers about claims the post doesn't make.
+- **Answering objections nobody holds,** and disclaimers about claims the post doesn't make.
 - **Headings and descriptions that sell the lesson.** Say what the section is about.
 
 > **Avoid:** I don't expect to remember everything, so I try to make forgetting cheap.
