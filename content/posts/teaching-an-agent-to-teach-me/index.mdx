@@ -11,13 +11,15 @@ tags:
 
 import { NotesRecalled, PageTable } from "./figures";
 
-I've been a professional programmer for more than five years. I've built some fairly complicated projects in several languages, run them in the cloud, and I'm picky about how things are designed. But I don't come from a CS background, and I never sat down to learn the things CS students are taught in their first couple of years. I thought it would be fun to go back and connect what I do at work to those basics.
+I've been a professional programmer for more than five years, and I'm picky about how things are designed. But I don't come from a CS background, and I never sat down to learn the things CS students are taught in their first couple of years. I thought it would be fun to go back and connect what I do at work to those basics.
 
-I'm curious, mostly. Learning something new keeps me motivated in a way that asking an agent questions on demand doesn't. It also helps me question what an agent suggests. Suppose I ask how to speed up a page and it suggests reading from a database replica. I'd want to know whether a user could update their profile, refresh, and still see the old one. I don't need to know how to implement replication to ask that, but I do need to know that a replica can lag behind the main database.
+Some people might question why learn in the AI era anyway, since others are advocating that "[sleep is all you need](https://github.com/ChensirJ/sleep-is-all-you-need)". Mostly I do this because I'm curious, and learning something new keeps me motivated in a way that asking an agent questions on demand doesn't.
 
-So in December I spent about two weeks on *Computer Systems: A Programmer's Perspective* (CSAPP), a thick textbook about how programs actually run. I barely read it. Mostly I had a coding agent read a chapter and talk me through it, and I asked it to take notes as we went.
+It also helps me question what an agent suggests. For example, if I ask how to speed up a page, it may suggest reading from a database replica. A replica can lag behind the main database, so a user could update their profile, refresh the page, and still see the old one. I don't need to know how to implement replication to ask about that, but I do need to know that the lag exists.
 
-One evening I spent several hours trying to understand page tables. Near the end I told the agent I was only copying its steps. About twenty minutes later it wrote in the notes that my mental model was "solid". We had skipped some bit arithmetic on purpose, and the notes said so. They didn't say that I still couldn't explain why a page table is designed the way it is. I only found out because I asked another agent to read our conversations the next day.
+So in December I spent about two weeks on *Computer Systems: A Programmer's Perspective* (CSAPP), a thick textbook about how programs actually run. I didn't read most of it myself. I kept the PDF in a folder, opened a coding agent there, and asked it to read a chapter and walk me through it. It also kept a `notes.md` file as we went, so that a new session could pick up what I had learned.
+
+One evening I spent several hours trying to understand page tables. Near the end I told the agent that I was only copying its steps. I could look up an address in the tree it drew, but I couldn't explain why a page table is designed that way. Then I asked it to update the notes so we could stop for the day, and it wrote that my mental model was "solid". I only found out the next day, because I asked another agent to go through our past sessions and see which explanations had worked for me.
 
 ## Learning networking
 
@@ -82,7 +84,7 @@ I had also switched models that day and slept on it, so I can't say how much of 
 
 ## Changing CLAUDE.md
 
-The instructions I started with assumed I would read the book:
+`CLAUDE.md` is a file of instructions that the agent reads at the start of every session. When I started, I thought I would read the book myself and only ask about the parts I didn't understand, so that's what I wrote in it:
 
 ```md
 #| filename: CLAUDE.md, day 1
@@ -124,9 +126,9 @@ The page table evening added a rule too:
 Record what he can explain, follow with guidance or independently predict. Reserve `solid` for a specific demonstrated skill. ... Permission to move on says nothing about mastery.
 ```
 
-The agent doesn't always read me correctly. When I had one compare two models as teachers, it counted long replies as a weakness. Then it showed me three pairs of answers, and I picked the long one every time. I'm often the one telling it to slow down, but I don't mind length. When I know little about a subject, it's easier to follow if all the small steps are there. So now I prefer to have the agent interview me before it changes the instructions, a bit like Matt Pocock's [grill-me](https://aihero.dev/my-grill-me-skill-has-gone-viral) prompt.
+The agent doesn't always read me correctly. I asked Claude Code to compare Opus 5.6 and GPT-6.3 Astra as teachers by replaying questions from my old sessions, and it counted Astra's long replies as a weakness. Then it showed me three pairs of answers, and I picked the long one every time, because when I know little about a subject, it's easier to follow if all the small steps are there. So now I prefer to have the agent interview me before it changes the instructions, a bit like Matt Pocock's [grill-me](https://aihero.dev/my-grill-me-skill-has-gone-viral) prompt.
 
-The models differ too. I started with Neon, which is a solid model, but it repeated itself and praised me too easily. I ended up with GPT-6.3 Astra at medium effort because it builds things up step by step. Opus 5.6 gave me shorter, more direct answers, and someone who already knows the subject may well prefer that.
+The models differ too. I started with Neon, which is a good model, but it repeated itself and praised me too easily. I think that's part of why my notes said "solid" that evening. I ended up with GPT-6.3 Astra at medium effort because it builds things up step by step. Opus 5.6 gave me shorter, more direct answers, and someone who already knows the subject may well prefer that.
 
 ## What goes in my notes
 
