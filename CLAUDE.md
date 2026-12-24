@@ -25,6 +25,7 @@ Qiushi's personal site and blog: posts, notes and code recipes. Agents do most o
 - **A published `slug`, title and explicit `{#id}` stay as they are,** typos included. Links, feed readers and view counts hold the slug, and comments are found by title.
 - **URLs have no trailing slash.** Compare paths through `publicPath`, since a build sees `/posts.html` where dev sees `/posts`.
 - **After changing a Markdown plugin or Expressive Code's options, delete `.astro/` and `node_modules/.astro/`.** Astro keeps serving the old rendering otherwise. Give a zero length in those options its unit (`0px`): a bare `0` drops the rule that uses it. After upgrading Expressive Code, look at `/showcase`, since the annotations use its internals.
+- **The build's CSS is not dev's.** Its minifier merges declarations, and has turned a working scroll animation into one browsers drop. Look at new CSS in `dist/`, or in `pnpm preview`.
 - **Cloudflare's dashboard calls the `cf:*` scripts by name.**
 
 ## Design
