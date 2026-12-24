@@ -10,7 +10,9 @@ tags:
 
 import { CheckRuns, ContextSources, ModelAndContext, TestTimeline } from "./figures";
 
-I have a CLI called [Envoy](https://github.com/qiushiyan/envoy) that lets one agent ask another for a code review. I had a feeling that agents were relearning it every time, so I asked one to go through two weeks of my sessions and check.
+I have a CLI called [Envoy](https://github.com/qiushiyan/envoy) that lets one agent talk to another model headlessly, in the same harness or across harnesses. Think of it as a basic implementation of an agent swarm, example use cases include having opus model talk to fable for system design advices before implementation or having GPT 6.3 Astra review the work from Neon in antigravity. 
+
+I had a feeling that agents were relearning how to use envoy every time, so I started a new claude code session, asked it to go through two weeks of my session history and check how agents have been using the envoy CLI.
 
 There wasn't a single usage error. But in 81 of 108 runs, the agent looked up the instructions before it started a review.
 
